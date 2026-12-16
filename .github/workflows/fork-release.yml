@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   release:
-    if: github.repository == 'Pyro1992/open-headunit'
+    if: github.repository == 'Pyro1992/open-headunit-GT7H-CAR'
     runs-on: ubuntu-latest
     env:
       FORK_BUILD: ${{ github.run_number }}

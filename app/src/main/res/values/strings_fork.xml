@@ -14,5 +14,5 @@
     <string name="fork_exit_kill_title">Exit closes the app completely</string>
     <string name="fork_exit_kill_summary">Ends the whole app process; the next start is a fresh one.</string>
     <string name="fork_zbt_keep_watching_title">Zlink BT: restart Android Auto on reconnect</string>
-    <string name="fork_zbt_keep_watching_summary">Keeps watching the Bluetooth module after a session. Disconnecting and reconnecting the phone in the Bluetooth app starts Android Auto again. Takes effect at the next WiFi start.</string>
+    <string name="fork_zbt_keep_watching_summary">Reconnecting the phone in the Bluetooth app starts Android Auto again.</string>
 </resources>

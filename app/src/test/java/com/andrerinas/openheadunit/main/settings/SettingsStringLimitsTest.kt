@@ -90,8 +90,13 @@ class SettingsStringLimitsTest {
 
     @Test
     fun `every string a row uses as its summary is at most 80 characters`() {
-        val all = defaults + githubDefaults
+        // Fork rows keep their strings in strings_fork.xml (English and German only).
+        val all = defaults + githubDefaults + strings(File(res, "values/strings_fork.xml")) +
+            strings(File(res, "values-de/strings_fork.xml")).mapKeys { "de:" + it.key }
         val keys = keysAfter("descriptionResId") + "keep_dummy_vpn_summary"
+        val forkLong = all.filterKeys { it.startsWith("de:fork_") && it.endsWith("_summary") }
+            .filterValues { it.length > 80 }.keys
+        assertTrue("German fork row summaries over 80 characters: $forkLong", forkLong.isEmpty())
         assertTrue("the scan found only ${keys.size} row summaries", keys.size >= 40)
         val long = keys.filter { (all[it]?.length ?: 0) > 80 }.map { "$it (${all.getValue(it).length})" }
         val missing = keys.filter { it !in all }
@@ -101,7 +106,9 @@ class SettingsStringLimitsTest {
 
     @Test
     fun `every help and summary key a row uses exists in every locale`() {
-        val keys = keysAfter("helpResId") + keysAfter("descriptionResId").filter { it.endsWith("_summary") } +
+        // Fork rows (fork_*) are English and German only, in strings_fork.xml.
+        val keys = keysAfter("helpResId") +
+            keysAfter("descriptionResId").filter { it.endsWith("_summary") && !it.startsWith("fork_") } +
             rewrittenHelp + screenHelp + "setting_help_for"
         val githubOnly = setOf("keep_dummy_vpn_summary")
         val gaps = mutableListOf<String>()

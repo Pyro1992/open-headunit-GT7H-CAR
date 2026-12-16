@@ -109,7 +109,7 @@ android {
         buildConfigField("String", "GIT_SHA", "\"$gitDescription\"")
         // Fork self-update (fork/ForkUpdater.kt): the CI sets FORK_BUILD to its run number.
         buildConfigField("int", "FORK_BUILD", (System.getenv("FORK_BUILD")?.toIntOrNull() ?: 0).toString())
-        buildConfigField("String", "FORK_REPO", "\"Pyro1992/open-headunit\"")
+        buildConfigField("String", "FORK_REPO", "\"Pyro1992/open-headunit-GT7H-CAR\"")
 
         externalNativeBuild {
             cmake {
