@@ -2675,6 +2675,19 @@ class SettingsFragment : Fragment() {
             }
         ))
 
+        // Fork: keep watching the ZXW/Zlink module after a session (own preference).
+        items.add(SettingItem.ToggleSettingEntry(
+            stableId = "forkZbtKeepWatching",
+            searchKeywords = "zlink zxw zbt bluetooth modul module reconnect neu verbinden bt app autostart",
+            nameResId = R.string.fork_zbt_keep_watching_title,
+            descriptionResId = R.string.fork_zbt_keep_watching_summary,
+            isChecked = com.andrerinas.openheadunit.fork.ForkZbt.keepWatching(requireContext()),
+            onCheckedChanged = { isChecked ->
+                com.andrerinas.openheadunit.fork.ForkZbt.setKeepWatching(requireContext(), isChecked)
+                updateSettingsList()
+            }
+        ))
+
         // Lets automation apps such as Tasker rewrite this unit's setup and drive the log
         // capture. Connecting and disconnecting work with this off.
         items.add(SettingItem.ToggleSettingEntry(

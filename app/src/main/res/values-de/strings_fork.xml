@@ -11,4 +11,6 @@
     <string name="fork_gps_diag_value">Live-Status, Quelle, Zeitstempel</string>
     <string name="fork_exit_kill_title">Beenden schließt die App komplett</string>
     <string name="fork_exit_kill_summary">Beendet den ganzen App-Prozess; der nächste Start ist frisch.</string>
+    <string name="fork_zbt_keep_watching_title">Zlink-BT: Android Auto bei Neuverbindung starten</string>
+    <string name="fork_zbt_keep_watching_summary">Überwacht das Bluetooth-Modul auch nach einer Sitzung. Handy in der Bluetooth-App trennen und neu verbinden startet Android Auto wieder. Wirkt ab dem nächsten WLAN-Start.</string>
 </resources>

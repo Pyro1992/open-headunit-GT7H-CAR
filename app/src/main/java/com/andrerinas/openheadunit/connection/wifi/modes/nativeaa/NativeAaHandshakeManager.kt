@@ -3450,7 +3450,8 @@ class NativeAaHandshakeManager(
                     consecutiveJoinRefusals,
                     ZbtAttemptPolicy.MIN_ATTEMPT_INTERVAL_MS
                 )
-            }
+            },
+            staysAfterSession = { com.andrerinas.openheadunit.fork.ForkZbt.keepWatching(context) }
         )
         moduleCarrier = carrier
         if (wakeAwaitingModule) {
