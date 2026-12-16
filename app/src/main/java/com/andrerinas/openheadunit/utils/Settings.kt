@@ -51,6 +51,7 @@ import com.andrerinas.openheadunit.connection.wifi.direct.StoredP2pIdentity
 import com.andrerinas.openheadunit.connection.wifi.modes.helper.HelperStrategy
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.NativeDriverSelectionPolicy
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.NativeStrategy
+import com.andrerinas.openheadunit.connection.carplaynative.wireless.CarPlayWirelessLink
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.SoftApAddressRecord
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.SoftApAdvertisedEndpoint
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.WakePlanPolicy
@@ -593,6 +594,13 @@ class Settings(private val context: Context) {
             prefs.edit().putInt("dpi-pixel-density", value).apply()
         }
 
+    /** Separate DPI setting for Apple CarPlay (Native CarPlay and USB CarPlay Box). 0 = Auto. */
+    var carPlayDpi: Int
+        get() = prefs.getInt("carplay-dpi", 0)
+        set(value) {
+            prefs.edit().putInt("carplay-dpi", value).apply()
+        }
+
     /** The layout Auto works inside, a [DisplayLayoutPolicy.Pane] name; empty is the plain Automatic. */
     var dpiAutoLayout: String
         get() = prefs.getString("dpi-auto-layout", "") ?: ""
@@ -998,6 +1006,21 @@ class Settings(private val context: Context) {
     var carPlayNativeEnabled: Boolean
         get() = prefs.getBoolean("carplay-native-enabled", false)
         set(value) { prefs.edit().putBoolean("carplay-native-enabled", value).apply() }
+
+    /** Which network wireless CarPlay puts the iPhone on. WiFi Direct unless the user picks a named network. */
+    var carPlayWirelessLink: CarPlayWirelessLink
+        get() = CarPlayWirelessLink.byIdOrDefault(prefs.getInt("carplay-wireless-link", -1))
+        set(value) { prefs.edit().putInt("carplay-wireless-link", value.id).apply() }
+
+    /** The named network's SSID; empty takes the network the unit has joined. */
+    var carPlayNetworkSsid: String
+        get() = prefs.getString("carplay-network-ssid", "") ?: ""
+        set(value) { prefs.edit().putString("carplay-network-ssid", value).apply() }
+
+    /** The named network's WPA2 password, sent to the iPhone over Bluetooth. Never exported. */
+    var carPlayNetworkPassword: String
+        get() = prefs.getString(KEY_CARPLAY_NETWORK_PASSWORD, "") ?: ""
+        set(value) { prefs.edit().putString(KEY_CARPLAY_NETWORK_PASSWORD, value).apply() }
 
     /**
      * Whether this unit leaves its own WiFi network for the WiFi Direct bring-up, as a
@@ -1744,6 +1767,15 @@ class Settings(private val context: Context) {
         get() = prefs.getBoolean("enable-audio-sink", true)
         set(value) { prefs.edit().putBoolean("enable-audio-sink", value).apply() }
 
+    // Make a session a map screen: keep guidance (and the system sounds Android Auto requires),
+    // drop the media sink so no music is sent, and withhold the hands-free address so Android Auto
+    // keeps telephony disabled and calls stay on the phone. Off leaves service discovery exactly
+    // as it was before this setting existed. See AudioSinkAnnouncementPolicy and
+    // BluetoothAnnouncePolicy for the two halves.
+    var mapsAudioOnly: Boolean
+        get() = prefs.getBoolean("maps-audio-only", false)
+        set(value) { prefs.edit().putBoolean("maps-audio-only", value).apply() }
+
     var staticAudioFocus: Boolean
         get() = prefs.getBoolean("static-audio-focus", false)
         set(value) { prefs.edit().putBoolean("static-audio-focus", value).apply() }
@@ -2306,7 +2338,8 @@ class Settings(private val context: Context) {
         SCREEN_BRIGHTNESS(5),
         CAR_SIGNAL(6),
         LOCATION(7),
-        SYSTEM(8);
+        SYSTEM(8),
+        SYSTEM_SIGNAL(9);
 
         companion object {
             private val map = NightMode.values().associateBy(NightMode::value)
@@ -2451,6 +2484,7 @@ class Settings(private val context: Context) {
         const val KEY_LOG_LEVEL = "log-level"
         const val KEY_ALLOW_EXTERNAL_CONFIGURATION = "allow-external-configuration"
         const val KEY_NAVIGATION_UPDATE_SHARE_PACKAGES = "navigation-update-share-packages"
+        const val KEY_CARPLAY_NETWORK_PASSWORD = "carplay-network-password"
         const val KEY_LOG_SOURCE = "log-source"
         const val KEY_LOG_LOCATION = "log-location"
         /** Persist whether log capture should be active across restarts. */

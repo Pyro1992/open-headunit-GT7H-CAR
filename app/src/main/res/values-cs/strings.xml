@@ -880,11 +880,21 @@
     <string name="share_hotspot_qr_error">Nepodařilo se načíst přihlašovací údaje k aktivnímu hotspotu Wi-Fi. Ujistěte se, že je hotspot zapnutý a jsou povoleny služby určování polohy.</string>
     <string name="carplay_box_title">Box CarPlay (experimentální)</string>
     <string name="carplay_box_plug_phone">Připojte iPhone k boxu CarPlay</string>
+    <string name="carplay_box_bt_name">Nebo spárujte telefon přes Bluetooth s %1$s</string>
     <string name="carplay_box_description">Otevře připojený box CarPlay. Nechte aplikaci otevřenou. Nevyzkoušeno s iPhonem.</string>
     <string name="carplay_native_header">Nativní CarPlay (experimentální)</string>
     <string name="carplay_native_title">Nativní CarPlay přes USB</string>
     <string name="carplay_native_description">Experimentální. iOS 17 a vaše vlastní identita Apple. Zabírá místo pro VPN.</string>
     <string name="carplay_native_unavailable_api">Vyžaduje Android 5.0 nebo novější</string>
+    <string name="carplay_native_unavailable_floor">Vyžaduje Android 4.2 nebo novější</string>
+    <string name="carplay_wireless_link">Bezdrátová síť CarPlay</string>
+    <string name="carplay_wireless_link_help">WiFi Direct: autorádio vytvoří vlastní síť pro iPhone. Toto je výchozí volba.\n\nPojmenovaná síť: iPhone se připojí k síti WiFi, ve které už autorádio je. Může to být hotspot autorádia nebo sdílený router. Použijte ji, když WiFi Direct v tomto autorádiu nefunguje. Síť musí mít heslo. Osobní hotspot (Personal Hotspot) iPhonu nefunguje.</string>
+    <string name="carplay_wireless_link_wifi_direct">WiFi Direct</string>
+    <string name="carplay_wireless_link_named">Pojmenovaná síť</string>
+    <string name="carplay_network_ssid">Název sítě</string>
+    <string name="carplay_network_ssid_message">Název hotspotu nebo sítě WiFi, ve které je autorádio. Když pole necháte prázdné, použije se síť, ke které je autorádio připojená.</string>
+    <string name="carplay_network_password">Heslo sítě</string>
+    <string name="carplay_network_password_message">Heslo této sítě. Autorádio ho pošle do iPhonu přes Bluetooth. Není součástí exportu nastavení.</string>
     <string name="carplay_native_unavailable_tunnel">Tato verze nemá tunel VPN pro CarPlay</string>
     <string name="carplay_native_unavailable_signer">Nejprve naimportujte vlastní identitu Apple</string>
     <string name="carplay_native_consent_denied">Oprávnění VPN bylo zamítnuto. Nativní CarPlay zůstává vypnutý.</string>
@@ -1112,6 +1122,14 @@
     <string name="onb_gps_phone">Připojený telefon</string>
     <string name="onb_do_it_later">Udělat později</string>
     <string name="onb_display_dpi_label">Velikost Android Auto</string>
+    <string name="onb_carplay_dpi_label">Velikost v Apple CarPlay</string>
+    <string name="onb_both_dpi_label">Velikost zobrazení (DPI)</string>
+    <string name="carplay_dpi_help">Vyšší DPI zvětší ikony a text v CarPlay; nižší DPI je zmenší, takže se na obrazovku vejde více obsahu. Automaticky vybere doporučenou hodnotu pro velikost vašeho displeje. Projeví se při příštím připojení CarPlay.</string>
+    <string name="carplay_dpi_summary_auto">Automaticky (%1$d DPI · %2$d×%3$d)</string>
+    <string name="carplay_dpi_summary_manual">%1$d DPI (%2$d×%3$d)</string>
+    <string name="carplay_dpi_row_auto_format">Automaticky (%1$d DPI)</string>
+    <string name="carplay_dpi_row_value_format">%1$d DPI</string>
+    <string name="dpi_row_both_format">Android Auto: %1$s\nApple CarPlay: %2$s</string>
     <string name="onb_dpi_small">Malá</string>
     <string name="onb_dpi_medium">Střední</string>
     <string name="onb_dpi_large">Velká</string>
@@ -1958,6 +1976,7 @@
     <string name="wifi_scan_summary_wifi_off">Při použití hotspotu musí být běžné Wi-Fi vypnuté</string>
     <string name="wifi_scan_title">Pozastavit automatické vyhledávání Wi-Fi (Shizuku)</string>
     <string name="wifi_scan_wifi_settings">Otevřít nastavení Wi-Fi</string>
+    <string name="device_specific_pause_projection_reverse_tengshi_help">Android Auto zůstane za zadní kamerou, dokud vozidlo couvá, a pak se vrátí. Oprava vyžaduje službu MainUI autorádia.</string>
     <string name="device_specific_pause_projection_reverse_help">Dokud vozidlo couvá, aplikace uvolní video fokus Android Auto, aby se mohla zobrazit zadní kamera. Po skončení couvání se projekce vrátí. Aplikace čte zařazený rychlostní stupeň z MCU jednotky, takže oprava funguje jen tam, kde se aplikace k MCU dostane.</string>
 
     <!-- Bluetooth relay (ESP32) -->
@@ -2020,14 +2039,22 @@
     <string name="home_hotspot_not_found">Žádná Wi-Fi není připojena. Je hotspot telefonu zapnutý?</string>
     <string name="home_wifi_hotspot_hint">Je hotspot telefonu zapnutý?</string>
     <string name="home_wifi_off_hint">Zapněte ji pro připojení</string>
+    <string name="maps_audio_only_summary">Jen navigační pokyny: žádná hudba ani hovory na této jednotce.</string>
+    <string name="maps_audio_only_description">Ohlásí kanály pokynů a systémových zvuků, ale ne kanál médií, takže telefon neposílá hudbu a žádná média se přes tuto jednotku nepřehrají. Zároveň nezveřejní adresu hands-free, takže Android Auto ponechá telefonii vypnutou a hovory zůstanou v telefonu. Odpovědi asistenta sdílejí kanál pokynů, takže je stále uslyšíte.</string>
     <string name="hide_exit_button_label">Skrýt tlačítko ukončení</string>
     <string name="hide_exit_button_summary">Požádat Android Auto o skrytí šipky návratu do auta ve stavovém řádku.</string>
     <string name="hide_exit_button_help">Požádá Android Auto, aby nezobrazovalo tlačítko se šipkou návratu do auta v horní části lišty (GAL 5.0+). Platí od příštího připojení.</string>
     <string name="static_focus_ducking_help">Controls how much Open Headunit lowers media volume when navigation or assistant speech plays in Static Audio Focus mode. Set to 100% (Off) if your phone already ducks media on its own.</string>
     <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
+    <string name="device_specific_model_tengshi">TS / Tengshi (com.ts.MainUI)</string>
+    <string name="device_specific_mainui_checking">Kontrola přístupu k MainUI…</string>
+    <string name="device_specific_mainui_unavailable">Přístup k MainUI není k dispozici. Funkce zadní kamery je na tomto zařízení vypnutá.</string>
     <string name="device_specific_lynk_co_wifi">Opravit Wi-Fi pro tuto jednotku</string>
     <string name="device_specific_lynk_co_wifi_summary">Umožní aplikaci pracovat s interní Wi-Fi této jednotky.</string>
     <string name="device_specific_lynk_co_wifi_help">Testováno pouze na Lynk &amp; Co 09.</string>
+    <string name="device_specific_tengshi_sound">Opravit chybějící zvuk Android Auto</string>
+    <string name="device_specific_tengshi_sound_summary">Přepne zvuk jednotky z rádia na Android Auto.</string>
+    <string name="device_specific_tengshi_sound_help">Zapněte, pokud se Android Auto připojí, ale neslyšíte žádný zvuk, nebo pokud dál hraje rádio. Při každém otevření Android Auto přepne Open Headunit zvuk jednotky na Android. Nechte vypnuté, pokud posloucháte přes vlastní Bluetooth vozu.</string>
     <string name="carplay_native_wireless_listening">Bezdrátově: naslouchá</string>
     <string name="carplay_native_wireless_connected">Bezdrátově: připojeno</string>
     <string name="carplay_native_wireless_bt_mac_hint">Bezdrátově: Android skrývá Bluetooth MAC — zadejte adresu Bluetooth v nastavení</string>

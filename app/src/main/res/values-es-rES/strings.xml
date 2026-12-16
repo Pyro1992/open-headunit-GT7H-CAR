@@ -881,11 +881,21 @@
     <string name="share_hotspot_qr_error">No se pudieron obtener las credenciales del punto de acceso Wi-Fi activo. Comprueba que el punto de acceso esté activado y que la ubicación esté habilitada.</string>
     <string name="carplay_box_title">Caja CarPlay (experimental)</string>
     <string name="carplay_box_plug_phone">Conecta tu iPhone a la caja CarPlay</string>
+    <string name="carplay_box_bt_name">O empareja tu móvil por Bluetooth con %1$s</string>
     <string name="carplay_box_description">Abre una caja CarPlay conectada. Mantén abierta esta aplicación. No se ha probado con un iPhone.</string>
     <string name="carplay_native_header">CarPlay nativo (experimental)</string>
     <string name="carplay_native_title">CarPlay nativo por USB</string>
     <string name="carplay_native_description">Experimental. iOS 17 y tu propia identidad de Apple. Ocupa el lugar de la VPN.</string>
     <string name="carplay_native_unavailable_api">Requiere Android 5.0 o posterior</string>
+    <string name="carplay_native_unavailable_floor">Requiere Android 4.2 o posterior</string>
+    <string name="carplay_wireless_link">Red inalámbrica de CarPlay</string>
+    <string name="carplay_wireless_link_help">WiFi Direct: la unidad principal crea su propia red para el iPhone. Es la opción predeterminada.\n\nRed con nombre: el iPhone se une a una red WiFi a la que la unidad principal ya está conectada, ya sea el punto de acceso de la propia unidad o un router compartido. Úsala cuando WiFi Direct no funcione en esta unidad. La red debe tener contraseña. El Personal Hotspot del iPhone no funciona.</string>
+    <string name="carplay_wireless_link_wifi_direct">WiFi Direct</string>
+    <string name="carplay_wireless_link_named">Red con nombre</string>
+    <string name="carplay_network_ssid">Nombre de la red</string>
+    <string name="carplay_network_ssid_message">El nombre del punto de acceso o de la red WiFi a la que está conectada la unidad principal. Déjalo vacío para usar la red a la que la unidad ya se conectó.</string>
+    <string name="carplay_network_password">Contraseña de la red</string>
+    <string name="carplay_network_password_message">La contraseña de esa red. La unidad principal la envía al iPhone por Bluetooth. No se incluye en la exportación de ajustes.</string>
     <string name="carplay_native_unavailable_tunnel">Esta versión no incluye un túnel VPN para CarPlay</string>
     <string name="carplay_native_unavailable_signer">Primero importa tu propia identidad de Apple</string>
     <string name="carplay_native_consent_denied">Permiso de VPN denegado. CarPlay nativo sigue desactivado.</string>
@@ -1121,6 +1131,14 @@
     <string name="onb_gps_phone">Móvil conectado</string>
     <string name="onb_do_it_later">Hacerlo más tarde</string>
     <string name="onb_display_dpi_label">Tamaño de Android Auto</string>
+    <string name="onb_carplay_dpi_label">Tamaño en Apple CarPlay</string>
+    <string name="onb_both_dpi_label">Tamaño de pantalla (DPI)</string>
+    <string name="carplay_dpi_help">Un DPI más alto hace más grandes los iconos y el texto de CarPlay; un DPI más bajo los hace más pequeños para que quepa más en pantalla. Automático elige el valor recomendado para el tamaño de tu pantalla. Se aplica en la próxima conexión de CarPlay.</string>
+    <string name="carplay_dpi_summary_auto">Automático (%1$d DPI · %2$d×%3$d)</string>
+    <string name="carplay_dpi_summary_manual">%1$d DPI (%2$d×%3$d)</string>
+    <string name="carplay_dpi_row_auto_format">Automático (%1$d DPI)</string>
+    <string name="carplay_dpi_row_value_format">%1$d DPI</string>
+    <string name="dpi_row_both_format">Android Auto: %1$s\nApple CarPlay: %2$s</string>
     <string name="onb_dpi_small">Pequeño</string>
     <string name="onb_dpi_medium">Medio</string>
     <string name="onb_dpi_large">Grande</string>
@@ -1968,6 +1986,7 @@
     <string name="wifi_scan_summary_wifi_off">El Wi-Fi normal debe estar apagado al usar el punto de acceso</string>
     <string name="wifi_scan_title">Pausar búsquedas automáticas de Wi-Fi (Shizuku)</string>
     <string name="wifi_scan_wifi_settings">Abrir ajustes de Wi-Fi</string>
+    <string name="device_specific_pause_projection_reverse_tengshi_help">Android Auto queda detrás de la cámara trasera mientras el vehículo está en marcha atrás y vuelve después. La corrección necesita el servicio MainUI de la unidad.</string>
     <string name="device_specific_pause_projection_reverse_help">Mientras el vehículo está en reversa, la app libera el foco de video de Android Auto para que se vea la cámara trasera. Cuando termina la reversa, la proyección vuelve. La app lee la marcha desde la MCU de la unidad, así que la corrección solo funciona donde la app llega a la MCU.</string>
 
     <!-- Bluetooth relay (ESP32) -->
@@ -2030,14 +2049,22 @@
     <string name="home_hotspot_not_found">No hay Wi-Fi conectado. ¿Está activa la zona Wi-Fi del teléfono?</string>
     <string name="home_wifi_hotspot_hint">¿Está activa la zona Wi-Fi del teléfono?</string>
     <string name="home_wifi_off_hint">Actívalo para conectar</string>
+    <string name="maps_audio_only_summary">Solo indicaciones de navegación: sin música ni llamadas en esta unidad.</string>
+    <string name="maps_audio_only_description">Anuncia los canales de indicaciones y sonidos del sistema, pero no el de medios, así que el teléfono no envía música y ninguna aplicación de medios puede reproducir en esta unidad. Tampoco anuncia la dirección manos libres, por lo que Android Auto mantiene la telefonía desactivada y las llamadas se quedan en el teléfono. Las respuestas del asistente comparten el canal de indicaciones y seguirán oyéndose.</string>
     <string name="hide_exit_button_label">Ocultar el botón de salida</string>
     <string name="hide_exit_button_summary">Pedir a Android Auto que oculte la flecha para volver al coche.</string>
     <string name="hide_exit_button_help">Pide a Android Auto que no muestre el botón de flecha para volver al coche en la parte superior de la barra (GAL 5.0+). Se aplica en la próxima conexión.</string>
     <string name="static_focus_ducking_help">Controls how much Open Headunit lowers media volume when navigation or assistant speech plays in Static Audio Focus mode. Set to 100% (Off) if your phone already ducks media on its own.</string>
     <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
+    <string name="device_specific_model_tengshi">TS / Tengshi (com.ts.MainUI)</string>
+    <string name="device_specific_mainui_checking">Comprobando el acceso a MainUI…</string>
+    <string name="device_specific_mainui_unavailable">El acceso a MainUI no está disponible. La función de la cámara de marcha atrás está desactivada en este dispositivo.</string>
     <string name="device_specific_lynk_co_wifi">Corregir Wi-Fi para esta unidad</string>
     <string name="device_specific_lynk_co_wifi_summary">Permite que la app use el Wi-Fi interno de la unidad principal.</string>
     <string name="device_specific_lynk_co_wifi_help">Probado solo en Lynk &amp; Co 09.</string>
+    <string name="device_specific_tengshi_sound">Corregir la falta de sonido de Android Auto</string>
+    <string name="device_specific_tengshi_sound_summary">Cambia el sonido de la unidad de la radio a Android Auto.</string>
+    <string name="device_specific_tengshi_sound_help">Activa esta opción si Android Auto se conecta pero no oyes nada, o si la radio sigue sonando. Cada vez que se abre Android Auto, Open Headunit cambia el sonido de la unidad a Android. Déjala desactivada si escuchas a través del Bluetooth propio del coche.</string>
     <string name="carplay_native_wireless_listening">Inalámbrico: en espera</string>
     <string name="carplay_native_wireless_connected">Inalámbrico: conectado</string>
     <string name="carplay_native_wireless_bt_mac_hint">Inalámbrico: Android oculta la MAC Bluetooth — introduce la dirección Bluetooth en Ajustes</string>

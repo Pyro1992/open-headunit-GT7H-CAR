@@ -184,6 +184,14 @@
     <string name="onb_gps_phone">कनेक्ट किया गया फ़ोन</string>
     <string name="onb_do_it_later">बाद में करें</string>
     <string name="onb_display_dpi_label">Android Auto आकार</string>
+    <string name="onb_carplay_dpi_label">Apple CarPlay आकार</string>
+    <string name="onb_both_dpi_label">डिस्प्ले आकार (DPI)</string>
+    <string name="carplay_dpi_help">अधिक DPI से CarPlay के आइकन और टेक्स्ट बड़े हो जाते हैं; कम DPI से वे छोटे होते हैं जिससे स्क्रीन पर अधिक सामग्री दिखती है। स्वचालित आपकी स्क्रीन के आकार के अनुसार अनुशंसित मान चुनता है। अगली CarPlay कनेक्शन पर लागू होगा।</string>
+    <string name="carplay_dpi_summary_auto">स्वचालित (%1$d DPI · %2$d×%3$d)</string>
+    <string name="carplay_dpi_summary_manual">%1$d DPI (%2$d×%3$d)</string>
+    <string name="carplay_dpi_row_auto_format">स्वचालित (%1$d DPI)</string>
+    <string name="carplay_dpi_row_value_format">%1$d DPI</string>
+    <string name="dpi_row_both_format">Android Auto: %1$s\nApple CarPlay: %2$s</string>
     <!-- Full-word DPI size names, used as accessibility labels for the S/M/L/XL buttons -->
     <string name="onb_dpi_small">छोटा</string>
     <string name="onb_dpi_medium">मध्यम</string>
@@ -1574,11 +1582,21 @@
     <string name="share_hotspot_qr_error">चालू वाई-फ़ाई हॉटस्पॉट की जानकारी नहीं मिल सकी। पक्का करें कि हॉटस्पॉट और जगह की जानकारी चालू हैं।</string>
     <string name="carplay_box_title">CarPlay बॉक्स (प्रायोगिक)</string>
     <string name="carplay_box_plug_phone">अपने iPhone को CarPlay बॉक्स से कनेक्ट करें</string>
+    <string name="carplay_box_bt_name">या अपने फ़ोन को Bluetooth से %1$s के साथ पेयर करें</string>
     <string name="carplay_box_description">प्लग किए गए CarPlay बॉक्स को खोलता है। इस ऐप को खुला रखें। iPhone के साथ परीक्षण नहीं किया गया।</string>
     <string name="carplay_native_header">नेटिव CarPlay (प्रायोगिक)</string>
     <string name="carplay_native_title">USB पर नेटिव CarPlay</string>
     <string name="carplay_native_description">प्रायोगिक। iOS 17 और आपकी अपनी Apple पहचान चाहिए। यह VPN स्लॉट लेता है।</string>
     <string name="carplay_native_unavailable_api">Android 5.0 या बाद का संस्करण ज़रूरी है</string>
+    <string name="carplay_native_unavailable_floor">Android 4.2 या बाद का संस्करण ज़रूरी है</string>
+    <string name="carplay_wireless_link">वायरलेस CarPlay नेटवर्क</string>
+    <string name="carplay_wireless_link_help">WiFi Direct: हेड यूनिट iPhone के लिए अपना नेटवर्क बनाती है। यह डिफ़ॉल्ट है।\n\nनाम वाला नेटवर्क: iPhone उस WiFi नेटवर्क से जुड़ता है जिस पर हेड यूनिट पहले से है। यह हेड यूनिट का अपना हॉटस्पॉट या साझा राउटर हो सकता है। जब इस हेड यूनिट पर WiFi Direct काम न करे, तब इसे चुनें। नेटवर्क का पासवर्ड होना चाहिए। iPhone का अपना Personal Hotspot काम नहीं करता।</string>
+    <string name="carplay_wireless_link_wifi_direct">WiFi Direct</string>
+    <string name="carplay_wireless_link_named">नाम वाला नेटवर्क</string>
+    <string name="carplay_network_ssid">नेटवर्क का नाम</string>
+    <string name="carplay_network_ssid_message">उस हॉटस्पॉट या WiFi नेटवर्क का नाम जिस पर हेड यूनिट है। हेड यूनिट जिस नेटवर्क से जुड़ी है, उसी को इस्तेमाल करने के लिए इसे खाली छोड़ें।</string>
+    <string name="carplay_network_password">नेटवर्क पासवर्ड</string>
+    <string name="carplay_network_password_message">उस नेटवर्क का पासवर्ड। हेड यूनिट इसे Bluetooth से iPhone को भेजती है। यह सेटिंग एक्सपोर्ट में शामिल नहीं होता।</string>
     <string name="carplay_native_unavailable_tunnel">इस बिल्ड में CarPlay के लिए VPN टनल नहीं है</string>
     <string name="carplay_native_unavailable_signer">पहले अपनी Apple पहचान इंपोर्ट करें</string>
     <string name="carplay_native_consent_denied">VPN अनुमति अस्वीकार की गई। नेटिव CarPlay बंद रहेगा।</string>
@@ -2004,6 +2022,7 @@
     <string name="wifi_scan_summary_wifi_off">हॉटस्पॉट इस्तेमाल करते समय सामान्य वाई-फ़ाई बंद होना चाहिए</string>
     <string name="wifi_scan_title">वाई-फ़ाई की अपने आप होने वाली खोज रोकें (Shizuku)</string>
     <string name="wifi_scan_wifi_settings">वाई-फ़ाई सेटिंग खोलें</string>
+    <string name="device_specific_pause_projection_reverse_tengshi_help">कार के रिवर्स गियर में रहने तक Android Auto रियर कैमरे के पीछे रहता है और उसके बाद लौट आता है। इस सुधार के लिए यूनिट की MainUI सेवा ज़रूरी है।</string>
     <string name="device_specific_pause_projection_reverse_help">जब कार रिवर्स गियर में होती है, ऐप Android Auto का वीडियो फ़ोकस छोड़ देता है ताकि रियर कैमरा दिख सके। रिवर्स खत्म होने पर प्रोजेक्शन लौट आता है। ऐप गियर की जानकारी यूनिट के MCU से पढ़ता है, इसलिए यह फ़िक्स केवल वहीं चलता है जहाँ ऐप MCU तक पहुँच सके।</string>
 
     <!-- Bluetooth relay (ESP32) -->
@@ -2066,14 +2085,22 @@
     <string name="home_hotspot_not_found">कोई वाई-फ़ाई नहीं जुड़ा। क्या फ़ोन का हॉटस्पॉट चालू है?</string>
     <string name="home_wifi_hotspot_hint">क्या फ़ोन का हॉटस्पॉट चालू है?</string>
     <string name="home_wifi_off_hint">कनेक्ट करने के लिए इसे चालू करें</string>
+    <string name="maps_audio_only_summary">केवल नेविगेशन मार्गदर्शन: इस यूनिट पर कोई संगीत या कॉल नहीं।</string>
+    <string name="maps_audio_only_description">मार्गदर्शन और सिस्टम-ध्वनि चैनल घोषित करता है, मीडिया चैनल नहीं, इसलिए फ़ोन कोई संगीत नहीं भेजता और कोई मीडिया ऐप इस यूनिट पर नहीं चल सकता। हैंड्स-फ़्री पता भी नहीं भेजा जाता, इसलिए Android Auto टेलीफ़ोनी बंद रखता है और कॉल फ़ोन पर ही रहती हैं। सहायक के उत्तर उसी मार्गदर्शन चैनल का उपयोग करते हैं, इसलिए वे अभी भी सुनाई देंगे।</string>
     <string name="hide_exit_button_label">एग्ज़िट बटन छिपाएं</string>
     <string name="hide_exit_button_summary">Android Auto से स्टेटस बार में कार पर लौटने का तीर छिपाने को कहें।</string>
     <string name="hide_exit_button_help">Android Auto से रेल के शीर्ष पर कार पर लौटने का तीर बटन न दिखाने का अनुरोध करता है (GAL 5.0+)। अगले कनेक्शन पर लागू होता है।</string>
     <string name="static_focus_ducking_help">Controls how much Open Headunit lowers media volume when navigation or assistant speech plays in Static Audio Focus mode. Set to 100% (Off) if your phone already ducks media on its own.</string>
     <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
+    <string name="device_specific_model_tengshi">TS / Tengshi (com.ts.MainUI)</string>
+    <string name="device_specific_mainui_checking">MainUI एक्सेस की जाँच हो रही है…</string>
+    <string name="device_specific_mainui_unavailable">MainUI एक्सेस उपलब्ध नहीं है। इस डिवाइस पर रियर कैमरा सुविधा बंद है।</string>
     <string name="device_specific_lynk_co_wifi">इस हेड यूनिट के लिए Wi-Fi ठीक करें</string>
     <string name="device_specific_lynk_co_wifi_summary">इस ऐप को हेड यूनिट के आंतरिक Wi-Fi के साथ काम करने देता है।</string>
     <string name="device_specific_lynk_co_wifi_help">केवल Lynk &amp; Co 09 पर परीक्षण किया गया।</string>
+    <string name="device_specific_tengshi_sound">Android Auto की आवाज़ न आने की समस्या ठीक करें</string>
+    <string name="device_specific_tengshi_sound_summary">यूनिट की आवाज़ को रेडियो से Android Auto पर ले जाता है।</string>
+    <string name="device_specific_tengshi_sound_help">इसे तब चालू करें जब Android Auto कनेक्ट हो जाए पर आवाज़ न आए, या रेडियो बजता रहे। हर बार Android Auto खुलने पर, Open Headunit यूनिट की आवाज़ को Android पर ले जाता है। अगर आप कार के अपने Bluetooth से सुनते हैं, तो इसे बंद रखें।</string>
     <string name="carplay_native_wireless_listening">वायरलेस: प्रतीक्षा में</string>
     <string name="carplay_native_wireless_connected">वायरलेस: कनेक्टेड</string>
     <string name="carplay_native_wireless_bt_mac_hint">वायरलेस: Android द्वारा Bluetooth MAC छिपाया गया — सेटिंग्स में Bluetooth पता दर्ज करें</string>

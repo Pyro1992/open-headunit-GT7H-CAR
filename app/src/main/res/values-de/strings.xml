@@ -928,11 +928,21 @@
     <string name="share_hotspot_qr_error">Die Zugangsdaten des aktiven WLAN-Hotspots konnten nicht abgerufen werden. Stelle sicher, dass der Hotspot und der Standort aktiviert sind.</string>
     <string name="carplay_box_title">CarPlay-Box (experimentell)</string>
     <string name="carplay_box_plug_phone">Schließ dein iPhone an die CarPlay-Box an</string>
+    <string name="carplay_box_bt_name">Oder koppel dein Smartphone per Bluetooth mit %1$s</string>
     <string name="carplay_box_description">Öffnet eine angeschlossene CarPlay-Box. Lass diese App geöffnet. Mit dem iPhone nicht getestet.</string>
     <string name="carplay_native_header">Natives CarPlay (experimentell)</string>
     <string name="carplay_native_title">Natives CarPlay über USB</string>
     <string name="carplay_native_description">Experimentell. iOS 17 und deine eigene Apple-Identität. Belegt den VPN-Platz.</string>
     <string name="carplay_native_unavailable_api">Benötigt Android 5.0 oder neuer</string>
+    <string name="carplay_native_unavailable_floor">Benötigt Android 4.2 oder neuer</string>
+    <string name="carplay_wireless_link">Drahtloses CarPlay-Netzwerk</string>
+    <string name="carplay_wireless_link_help">WiFi Direct: Das Autoradio baut ein eigenes Netzwerk für das iPhone auf. Das ist die Standardeinstellung.\n\nBenanntes Netzwerk: Das iPhone verbindet sich mit einem WLAN, in dem das Autoradio bereits angemeldet ist. Das ist der eigene Hotspot des Autoradios oder ein gemeinsamer Router. Nutze es, wenn WiFi Direct auf diesem Autoradio nicht funktioniert. Das Netzwerk braucht ein Passwort. Der Personal Hotspot des iPhones funktioniert nicht.</string>
+    <string name="carplay_wireless_link_wifi_direct">WiFi Direct</string>
+    <string name="carplay_wireless_link_named">Benanntes Netzwerk</string>
+    <string name="carplay_network_ssid">Netzwerkname</string>
+    <string name="carplay_network_ssid_message">Der Name des Hotspots oder WLANs, in dem das Autoradio angemeldet ist. Lass das Feld leer, um das aktuelle Netzwerk des Autoradios zu nutzen.</string>
+    <string name="carplay_network_password">Netzwerkpasswort</string>
+    <string name="carplay_network_password_message">Das Passwort dieses Netzwerks. Das Autoradio sendet es per Bluetooth an das iPhone. Es gehört nicht zum Export der Einstellungen.</string>
     <string name="carplay_native_unavailable_tunnel">Diese Version hat keinen VPN-Tunnel für CarPlay</string>
     <string name="carplay_native_unavailable_signer">Importiere zuerst deine eigene Apple-Identität</string>
     <string name="carplay_native_consent_denied">VPN-Berechtigung verweigert. Natives CarPlay bleibt aus.</string>
@@ -1180,6 +1190,14 @@
     <string name="onb_gps_phone">Verbundenes Telefon</string>
     <string name="onb_do_it_later">Später erledigen</string>
     <string name="onb_display_dpi_label">Größe in Android Auto</string>
+    <string name="onb_carplay_dpi_label">Größe in Apple CarPlay</string>
+    <string name="onb_both_dpi_label">Anzeigegröße (DPI)</string>
+    <string name="carplay_dpi_help">Ein höherer DPI-Wert macht CarPlay-Symbole und -Texte größer; ein niedrigerer Wert macht sie kleiner, sodass mehr auf den Bildschirm passt. Automatisch wählt den empfohlenen Wert für deine Bildschirmgröße. Gilt ab der nächsten CarPlay-Verbindung.</string>
+    <string name="carplay_dpi_summary_auto">Automatisch (%1$d DPI · %2$d×%3$d)</string>
+    <string name="carplay_dpi_summary_manual">%1$d DPI (%2$d×%3$d)</string>
+    <string name="carplay_dpi_row_auto_format">Automatisch (%1$d DPI)</string>
+    <string name="carplay_dpi_row_value_format">%1$d DPI</string>
+    <string name="dpi_row_both_format">Android Auto: %1$s\nApple CarPlay: %2$s</string>
     <string name="onb_dpi_small">Klein</string>
     <string name="onb_dpi_medium">Mittel</string>
     <string name="onb_dpi_large">Groß</string>
@@ -1993,6 +2011,7 @@
     <string name="wifi_scan_summary_wifi_off">Normales WLAN muss beim Hotspot aus sein</string>
     <string name="wifi_scan_title">Automatische WLAN-Suchen pausieren (Shizuku)</string>
     <string name="wifi_scan_wifi_settings">WLAN-Einstellungen öffnen</string>
+    <string name="device_specific_pause_projection_reverse_tengshi_help">Android Auto bleibt hinter der Rückfahrkamera, solange das Fahrzeug im Rückwärtsgang ist, und kommt danach zurück. Die Korrektur benötigt den MainUI-Dienst der Headunit.</string>
     <string name="device_specific_pause_projection_reverse_help">Solange das Fahrzeug im Rückwärtsgang ist, gibt die App den Videofokus von Android Auto frei, damit die Rückfahrkamera erscheinen kann. Endet der Rückwärtsgang, kommt die Projektion zurück. Die App liest den Gang aus der MCU des Geräts. Die Korrektur funktioniert daher nur, wo die App die MCU erreicht.</string>
 
     <!-- Bluetooth relay (ESP32) -->
@@ -2051,8 +2070,16 @@
     <string name="home_wifi_hotspot_hint">Ist der Hotspot des Handys an?</string>
     <string name="home_wifi_off_hint">Zum Verbinden einschalten</string>
     <string name="static_focus_ducking_help">Controls how much Open Headunit lowers media volume when navigation or assistant speech plays in Static Audio Focus mode. Set to 100% (Off) if your phone already ducks media on its own.</string>
+    <string name="maps_audio_only_summary">Nur Navigationshinweise: keine Musik, keine Anrufe auf diesem Gerät.</string>
+    <string name="maps_audio_only_description">Meldet den Hinweis- und den Systemton-Kanal an, aber nicht den Medienkanal. Das Telefon sendet dann keine Musik und keine Medien-App kann über dieses Gerät abspielen. Außerdem wird die Freisprechadresse nicht bekannt gegeben, sodass Android Auto die Telefonie deaktiviert lässt und Anrufe im Telefon bleiben. Assistentenantworten nutzen denselben Hinweiskanal und sind weiterhin hörbar.</string>
     <string name="device_specific_model_lynk_co">Lynk &amp; Co</string>
+    <string name="device_specific_model_tengshi">TS / Tengshi (com.ts.MainUI)</string>
+    <string name="device_specific_mainui_checking">MainUI-Zugriff wird geprüft…</string>
+    <string name="device_specific_mainui_unavailable">Kein Zugriff auf MainUI. Die Rückfahrkamera-Funktion ist auf diesem Gerät deaktiviert.</string>
     <string name="device_specific_lynk_co_wifi">WLAN für diese Headunit beheben</string>
     <string name="device_specific_lynk_co_wifi_summary">Ermöglicht der App die Nutzung des internen WLANs der Headunit.</string>
     <string name="device_specific_lynk_co_wifi_help">Nur auf Lynk &amp; Co 09 getestet.</string>
+    <string name="device_specific_tengshi_sound">Fehlenden Android-Auto-Ton beheben</string>
+    <string name="device_specific_tengshi_sound_summary">Schaltet den Ton des Geräts vom Radio auf Android Auto um.</string>
+    <string name="device_specific_tengshi_sound_help">Aktiviere die Option, wenn Android Auto sich verbindet, aber kein Ton zu hören ist oder das Radio weiterläuft. Bei jedem Öffnen von Android Auto schaltet Open Headunit den Ton des Geräts auf Android um. Lass sie aus, wenn du über das eigene Bluetooth des Fahrzeugs hörst.</string>
 </resources>

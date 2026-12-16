@@ -1,5 +1,6 @@
 package com.andrerinas.openheadunit.main
 
+import com.andrerinas.openheadunit.connection.carplaynative.wireless.CarPlayWirelessLink
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.hct.HctServiceObserver
 import android.app.AlertDialog
 import android.content.ActivityNotFoundException
@@ -153,6 +154,7 @@ class SettingsFragment : Fragment() {
         "autoOptimize", "projectionPlatform", "connectionMode", "appLanguage", "listenForUsbDevices", "autoRequestUsbPermission", "usbWirelessDongle",
         // Apple CarPlay
         "carPlayBoxEnabled", "carPlayNativeEnabled", "carPlayNativeStatus", "carPlayIdentityImport", "carPlayBluetoothAddress",
+        "carPlayWirelessLink", "carPlayNetworkSsid", "carPlayNetworkPassword",
         // Wireless (shown in Basic only when WiFi is among the selected connection modes).
         // The hotspot entries come along with the transport choice: they only render once Hotspot
         // is picked, and on a device that will not let an app read its hotspot configuration the
@@ -227,6 +229,7 @@ class SettingsFragment : Fragment() {
     private var pendingBluetoothAddress by pending::bluetoothAddress
     private var pendingBluetoothAnnounceSkip by pending::bluetoothAnnounceSkip
     private var pendingEnableAudioSink by pending::enableAudioSink
+    private var pendingMapsAudioOnly by pending::mapsAudioOnly
     private var pendingStaticAudioFocus by pending::staticAudioFocus
     private var pendingStaticFocusDuckingPercent by pending::staticFocusDuckingPercent
     private var pendingPlaybackFocusMode by pending::playbackFocusMode
@@ -255,6 +258,9 @@ class SettingsFragment : Fragment() {
     private var pendingKeepDummyVpnDuringSession by pending::keepDummyVpnDuringSession
     private var pendingCarPlayBoxEnabled by pending::carPlayBoxEnabled
     private var pendingCarPlayNativeEnabled by pending::carPlayNativeEnabled
+    private var pendingCarPlayWirelessLink by pending::carPlayWirelessLink
+    private var pendingCarPlayNetworkSsid by pending::carPlayNetworkSsid
+    private var pendingCarPlayNetworkPassword by pending::carPlayNetworkPassword
 
     private var pendingWifiConnectionMode by pending::wifiConnectionMode
     private var pendingHelperConnectionStrategy by pending::helperConnectionStrategy
@@ -459,6 +465,12 @@ class SettingsFragment : Fragment() {
         settingsRecyclerView.layoutManager = LinearLayoutManager(requireContext())
         settingsRecyclerView.adapter = settingsAdapter
 
+        // Applied once the list is rendered (see renderSettings). Restoring it onto the still
+        // empty list lost the position, so after a recreate (e.g. saving the theme) the screen
+        // jumped back to the first group.
+        restoredScroll = savedInstanceState?.getParcelable("recycler_scroll") ?: carriedScroll
+        carriedScroll = null
+
         setupHeader(view)
 
         parentFragmentManager.setFragmentResultListener("startup_app_pick", viewLifecycleOwner) { _, result ->
@@ -490,19 +502,29 @@ class SettingsFragment : Fragment() {
             }
         }
 
-        savedInstanceState?.getParcelable<android.os.Parcelable>("recycler_scroll")?.let {
-            settingsRecyclerView.layoutManager?.onRestoreInstanceState(it)
-        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        if (::settingsRecyclerView.isInitialized) {
-            settingsRecyclerView.layoutManager?.onSaveInstanceState()?.let {
-                outState.putParcelable("recycler_scroll", it)
-            }
+        // While a sub-screen is open this view is destroyed; use the position kept then.
+        val state = (if (view != null && ::settingsRecyclerView.isInitialized)
+            settingsRecyclerView.layoutManager?.onSaveInstanceState() else null) ?: lastScroll
+        state?.let {
+            outState.putParcelable("recycler_scroll", it)
+            carriedScroll = it
         }
     }
+
+    private var lastScroll: android.os.Parcelable? = null
+
+    override fun onDestroyView() {
+        if (::settingsRecyclerView.isInitialized && settingsRecyclerView.childCount > 0) {
+            lastScroll = settingsRecyclerView.layoutManager?.onSaveInstanceState()
+        }
+        super.onDestroyView()
+    }
+
+    private var restoredScroll: android.os.Parcelable? = null
 
     private fun reloadPendingStateFromSettings() {
         pending.loadFrom(settings)
@@ -724,6 +746,7 @@ class SettingsFragment : Fragment() {
             }
         }
         pendingEnableAudioSink?.let { if (it != settings.enableAudioSink) settings.enableAudioSink = it }
+        pendingMapsAudioOnly?.let { if (it != settings.mapsAudioOnly) settings.mapsAudioOnly = it }
         pendingStaticAudioFocus?.let { if (it != settings.staticAudioFocus) settings.staticAudioFocus = it }
         pendingStaticFocusDuckingPercent?.let { if (it != settings.staticFocusDuckingPercent) settings.staticFocusDuckingPercent = it }
         // Re-picking the focus mode is the way back from a wrong verdict: AUTO learns that taking
@@ -806,7 +829,7 @@ class SettingsFragment : Fragment() {
         pendingAllowExternalConfiguration?.let { if (it != settings.allowExternalConfiguration) settings.allowExternalConfiguration = it }
         pendingKeepDummyVpnDuringSession?.let { if (it != settings.keepDummyVpnDuringSession) settings.keepDummyVpnDuringSession = it }
         pendingCarPlayBoxEnabled?.let { if (it != settings.carPlayBoxEnabled) settings.carPlayBoxEnabled = it }
-        pending.saveCarPlayNativeTo(settings)
+        if (pending.saveCarPlayNativeTo(settings)) restartCarPlayWireless()
 
         val wirelessConfigBefore = wirelessRearmConfig()
         pendingWifiConnectionMode?.let { if (it != settings.wifiConnectionMode) settings.wifiConnectionMode = it }
@@ -929,6 +952,7 @@ class SettingsFragment : Fragment() {
                           pendingSoftwareVideoDecoder != settings.softwareVideoDecoder ||
                           pendingEnableRotary != settings.enableRotary ||
                           pendingEnableAudioSink != settings.enableAudioSink ||
+                          pendingMapsAudioOnly != settings.mapsAudioOnly ||
                           pendingStaticAudioFocus != settings.staticAudioFocus ||
                           pendingPlaybackFocusMode != settings.playbackFocusMode ||
                           pendingUseAacAudio != settings.useAacAudio ||
@@ -974,7 +998,10 @@ class SettingsFragment : Fragment() {
 
     private fun updateSettingsList() {
         val app = App.provide(requireContext())
-        val scrollState = settingsRecyclerView.layoutManager?.onSaveInstanceState()
+        // An empty (not yet laid out) list has no position worth keeping; saving it would
+        // overwrite a state waiting to be restored.
+        val scrollState = if (settingsRecyclerView.childCount > 0)
+            settingsRecyclerView.layoutManager?.onSaveInstanceState() else null
         val items = mutableListOf<SettingItem>()
         scopeNotice()?.let { items.add(it) }
 
@@ -1245,12 +1272,60 @@ class SettingsFragment : Fragment() {
             nameResId = R.string.carplay_native_import,
             // Below API 21 no folder keeps the key out of backup, so nothing is imported there.
             value = getString(
-                if (CarPlayIdentityFile.storable(Build.VERSION.SDK_INT)) R.string.carplay_native_import_hint else R.string.carplay_native_unavailable_api,
+                if (CarPlayIdentityFile.storable(requireContext())) R.string.carplay_native_import_hint else R.string.carplay_native_unavailable_api,
             ),
-            isEnabled = CarPlayIdentityFile.storable(Build.VERSION.SDK_INT),
+            isEnabled = CarPlayIdentityFile.storable(requireContext()),
             searchKeywords = "carplay apple certificate key pem import identity",
-            onClick = { _ -> if (CarPlayIdentityFile.storable(Build.VERSION.SDK_INT)) launchCarPlayIdentityPicker() }
+            onClick = { _ -> if (CarPlayIdentityFile.storable(requireContext())) launchCarPlayIdentityPicker() }
         ))
+        items.add(SettingItem.SegmentedButtonSettingEntry(
+            stableId = "carPlayWirelessLink",
+            nameResId = R.string.carplay_wireless_link,
+            helpResId = R.string.carplay_wireless_link_help,
+            options = listOf(getString(R.string.carplay_wireless_link_wifi_direct), getString(R.string.carplay_wireless_link_named)),
+            selectedIndex = (pendingCarPlayWirelessLink ?: CarPlayWirelessLink.DEFAULT).id,
+            onOptionSelected = { index ->
+                pendingCarPlayWirelessLink = CarPlayWirelessLink.byIdOrDefault(index)
+                checkChanges()
+                updateSettingsList()
+            }
+        ))
+        if (pendingCarPlayWirelessLink == CarPlayWirelessLink.NAMED_NETWORK) {
+            val networkSsid = pendingCarPlayNetworkSsid.orEmpty()
+            items.add(SettingItem.SettingEntry(
+                stableId = "carPlayNetworkSsid",
+                nameResId = R.string.carplay_network_ssid,
+                value = networkSsid.ifEmpty { getString(R.string.auto) },
+                searchKeywords = "carplay wireless wifi network ssid hotspot router",
+                onClick = { _ ->
+                    DialogUtils.showTextInputDialogWithMessage(
+                        requireContext(), R.string.carplay_network_ssid, R.string.carplay_network_ssid_message, networkSsid,
+                        { newVal ->
+                            pendingCarPlayNetworkSsid = newVal.trim()
+                            checkChanges()
+                            updateSettingsList()
+                        }
+                    )
+                }
+            ))
+            val networkPassword = pendingCarPlayNetworkPassword.orEmpty()
+            items.add(SettingItem.SettingEntry(
+                stableId = "carPlayNetworkPassword",
+                nameResId = R.string.carplay_network_password,
+                value = if (networkPassword.isEmpty()) getString(R.string.not_set) else "\u2022".repeat(networkPassword.length),
+                searchKeywords = "carplay wireless wifi network password hotspot router",
+                onClick = { _ ->
+                    DialogUtils.showTextInputDialogWithMessage(
+                        requireContext(), R.string.carplay_network_password, R.string.carplay_network_password_message, networkPassword,
+                        { newVal ->
+                            pendingCarPlayNetworkPassword = newVal
+                            checkChanges()
+                            updateSettingsList()
+                        }
+                    )
+                }
+            ))
+        }
         items.add(SettingItem.SettingEntry(
             stableId = "carPlayBluetoothAddress",
             nameResId = R.string.bluetooth_address_s,
@@ -1899,6 +1974,7 @@ class SettingsFragment : Fragment() {
             nameResId = R.string.dpi,
             helpResId = R.string.dpi_screen_help,
             value = dpiRowValue(),
+            searchKeywords = if (settings.showsCarPlay()) "dpi density scale carplay apple" else "dpi density scale",
             onClick = {
                 try {
                     findNavController().navigate(R.id.action_settingsFragment_to_dpiSettingsFragment)
@@ -2115,6 +2191,23 @@ class SettingsFragment : Fragment() {
         ))
 
         if (pendingEnableAudioSink == true) {
+            // The owner's request: keep the map's voice, drop music and calls. Under Audio Sink
+            // because it narrows what that setting announces; a maps-only session with the sink
+            // off would simply be the sink-off session, so it is not offered there.
+            items.add(SettingItem.ToggleSettingEntry(
+                stableId = "mapsAudioOnly",
+                nameResId = R.string.maps_audio_only,
+                descriptionResId = R.string.maps_audio_only_summary,
+                helpResId = R.string.maps_audio_only_description,
+                isChecked = pendingMapsAudioOnly ?: settings.mapsAudioOnly,
+                searchKeywords = "maps navigation guidance only no music no calls phone telephony media",
+                onCheckedChanged = { isChecked ->
+                    pendingMapsAudioOnly = isChecked
+                    checkChanges()
+                    updateSettingsList()
+                }
+            ))
+
             items.add(SettingItem.ToggleSettingEntry(
                 stableId = "staticAudioFocus",
                 nameResId = R.string.static_audio_focus,
@@ -3675,7 +3768,9 @@ class SettingsFragment : Fragment() {
         )
         val visible = SettingsFilterPolicy.withNoResultsNote(filterSettings(fullSettingsList), searchQuery, noResults)
         settingsAdapter.submitList(visible) {
-            scrollState?.let { settingsRecyclerView.layoutManager?.onRestoreInstanceState(it) }
+            val state = restoredScroll ?: scrollState
+            restoredScroll = null
+            state?.let { settingsRecyclerView.layoutManager?.onRestoreInstanceState(it) }
             header?.submitCategories(categoriesOf(visible))
         }
     }
@@ -3843,8 +3938,29 @@ class SettingsFragment : Fragment() {
         updateSettingsList()
     }
 
-    /** The row shows what Android Auto receives and its dp canvas, after the margins. */
+    /** The row shows what Android Auto and/or Apple CarPlay receive. */
     private fun dpiRowValue(): String {
+        val showAa = settings.showsAndroidAuto()
+        val showCp = settings.showsCarPlay()
+        val aaValue = if (showAa) androidAutoDpiRowValue() else null
+        val cpValue = if (showCp) carPlayDpiRowValue() else null
+        return when {
+            aaValue != null && cpValue != null -> getString(R.string.dpi_row_both_format, aaValue, cpValue)
+            cpValue != null -> cpValue
+            else -> aaValue ?: getString(R.string.auto)
+        }
+    }
+
+    private fun carPlayDpiRowValue(): String {
+        val stored = settings.carPlayDpi
+        if (stored > 0) return getString(R.string.carplay_dpi_row_value_format, stored)
+        val (pw, ph) = realPanelResolution()
+        val preset = com.andrerinas.openheadunit.utils.CarPlayScreenSize.preset(requireContext(), settings)
+        val rec = com.andrerinas.openheadunit.utils.CarPlayDpiPolicy.recommendedDpi(pw, ph, preset)
+        return getString(R.string.carplay_dpi_row_auto_format, rec)
+    }
+
+    private fun androidAutoDpiRowValue(): String {
         val stored = pendingDpi ?: 0
         val chosen = Settings.Resolution.fromId(pendingResolution ?: settings.resolutionId)
         val (pw, ph) = realPanelResolution()
@@ -4174,6 +4290,16 @@ class SettingsFragment : Fragment() {
     }
 
     /** The first reason this unit cannot run native CarPlay, or null. The attach path asks the same rule. */
+    /** A saved link change takes effect at once: the listener closes and starts on the new link. */
+    private fun restartCarPlayWireless() {
+        val svc = AapService.instance ?: return
+        val manager = svc.carPlayWirelessManagerIfMade ?: return
+        manager.close()
+        if (settings.showsCarPlay() && settings.showsWifi() && CarPlayNativeWiring.enabled(requireContext())) {
+            kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch { manager.start() }
+        }
+    }
+
     private fun carPlayNativeUnavailable(): CarPlayNativeAvailability.Unavailable? = CarPlayNativeAvailability.check(
         sdk = Build.VERSION.SDK_INT,
         tunAvailable = true,
@@ -4181,7 +4307,7 @@ class SettingsFragment : Fragment() {
     )
 
     private fun carPlayNativeUnavailableRes(reason: CarPlayNativeAvailability.Unavailable): Int = when (reason) {
-        CarPlayNativeAvailability.Unavailable.BelowApiFloor -> R.string.carplay_native_unavailable_api
+        CarPlayNativeAvailability.Unavailable.BelowApiFloor -> R.string.carplay_native_unavailable_floor
         CarPlayNativeAvailability.Unavailable.NoTunnel -> R.string.carplay_native_unavailable_tunnel
         CarPlayNativeAvailability.Unavailable.NoSigner -> R.string.carplay_native_unavailable_signer
     }
@@ -5946,6 +6072,15 @@ class SettingsFragment : Fragment() {
 
     companion object {
         private val SAVE_ITEM_ID = 1001
+
+        /**
+         * List position carried across an activity recreate. SettingsActivity rebuilds its nav
+         * graph on recreate, which starts a fresh instance of this fragment without its saved
+         * state, so the position (and with it the highlighted group) is handed over here.
+         * SettingsActivity clears it on a normal open.
+         */
+        @JvmStatic
+        var carriedScroll: android.os.Parcelable? = null
 
         /**
          * The external-Bluetooth probe runs here rather than on the fragment's scope, and its
