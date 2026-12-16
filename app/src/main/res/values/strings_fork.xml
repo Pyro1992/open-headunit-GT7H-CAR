@@ -11,4 +11,6 @@
     <string name="fork_update_allow_unknown_sources">Allow installing apps from Open Headunit, then go back. The installation starts by itself.</string>
     <string name="fork_gps_diag_title">GPS diagnostics &amp; test options</string>
     <string name="fork_gps_diag_value">Live status, source, timestamps</string>
+    <string name="fork_exit_kill_title">Exit closes the app completely</string>
+    <string name="fork_exit_kill_summary">Ends the whole app process; the next start is a fresh one.</string>
 </resources>

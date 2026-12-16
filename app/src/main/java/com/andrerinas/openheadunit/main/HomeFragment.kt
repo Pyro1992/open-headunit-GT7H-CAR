@@ -1960,7 +1960,9 @@ class HomeFragment : Fragment() {
 
     private fun exitApp() {
         val appSettings = App.provide(requireContext()).settings
-        val exitAction = ExitActionPolicy.homeExit(
+        // Fork: optional hard exit — stop the service, then end the process for a cold restart.
+        val hardExit = com.andrerinas.openheadunit.fork.ForkExit.killProcess(requireContext())
+        val exitAction = if (hardExit) ExitActionPolicy.Action.STOP_SERVICE else ExitActionPolicy.homeExit(
             appSettings.exitStopsEverything,
             appSettings.autoStartOnBoot,
             appSettings.autoStartOnScreenOn,
@@ -1976,8 +1978,9 @@ class HomeFragment : Fragment() {
                 action = AapService.ACTION_STOP_SERVICE
             }
             ContextCompat.startForegroundService(requireContext(), stopServiceIntent)
+            if (hardExit) com.andrerinas.openheadunit.fork.ForkExit.armProcessKill()
         }
-        if (ExitActionPolicy.removeFromRecents(appSettings.exitStopsEverything) &&
+        if ((hardExit || ExitActionPolicy.removeFromRecents(appSettings.exitStopsEverything)) &&
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             requireActivity().finishAndRemoveTask()
         } else {

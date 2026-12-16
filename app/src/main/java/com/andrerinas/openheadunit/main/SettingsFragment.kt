@@ -2662,6 +2662,19 @@ class SettingsFragment : Fragment() {
             }
         ))
 
+        // Fork: Exit ends the whole process (own preference, applied immediately).
+        items.add(SettingItem.ToggleSettingEntry(
+            stableId = "forkExitKillsProcess",
+            searchKeywords = "beenden exit kill prozess neustart restart",
+            nameResId = R.string.fork_exit_kill_title,
+            descriptionResId = R.string.fork_exit_kill_summary,
+            isChecked = com.andrerinas.openheadunit.fork.ForkExit.killProcess(requireContext()),
+            onCheckedChanged = { isChecked ->
+                com.andrerinas.openheadunit.fork.ForkExit.setKillProcess(requireContext(), isChecked)
+                updateSettingsList()
+            }
+        ))
+
         // Lets automation apps such as Tasker rewrite this unit's setup and drive the log
         // capture. Connecting and disconnecting work with this off.
         items.add(SettingItem.ToggleSettingEntry(
