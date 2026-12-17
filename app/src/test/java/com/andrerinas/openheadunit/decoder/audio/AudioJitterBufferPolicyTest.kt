@@ -9,6 +9,14 @@ class AudioJitterBufferPolicyTest {
         assertEquals(200L, AudioJitterBufferPolicy.targetMsFor(8))
     }
 
+    @Test fun `fork deep steps reach past 400ms and stock steps add nothing`() {
+        assertEquals(600L, AudioJitterBufferPolicy.targetMsFor(24))
+        assertEquals(800L, AudioJitterBufferPolicy.targetMsFor(32))
+        assertEquals(1000L, AudioJitterBufferPolicy.targetMsFor(40))
+        assertEquals(0L, AudioJitterBufferPolicy.extraReserveMsFor(16))
+        assertEquals(600L, AudioJitterBufferPolicy.extraReserveMsFor(40))
+    }
+
     @Test fun `invalid settings clamp to a playable bounded dial`() {
         assertEquals(25L, AudioJitterBufferPolicy.targetMsFor(0))
         assertEquals(25L, AudioJitterBufferPolicy.targetMsFor(-4))

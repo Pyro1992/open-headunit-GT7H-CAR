@@ -230,6 +230,16 @@ class QuickSettingsFragment : DialogFragment() {
             ))
         }
 
+        // Fork: start/stop the log capture from here, so a connected session can be recorded
+        // without opening the settings screen (which stops the wireless stack).
+        val capturing = isLogCapturing()
+        items.add(SettingItem.SettingEntry(
+            stableId = "forkCaptureLog",
+            nameResId = if (capturing) R.string.stop_log_capture else R.string.start_log_capture,
+            value = getString(if (capturing) R.string.fork_log_capture_running else R.string.fork_log_capture_stopped),
+            onClick = { toggleLogCapture() }
+        ))
+
         items.add(SettingItem.SettingEntry(
             stableId = "exportLogs",
             nameResId = R.string.export_logs,
@@ -415,11 +425,8 @@ class QuickSettingsFragment : DialogFragment() {
     }
 
     private fun showAudioLatencyDialog() {
-        val options = arrayOf(
-            "1x (lowest latency)", "2x (low latency)", "4x (medium)",
-            "8x (deep)", "16x (deepest, default)"
-        )
-        val values = intArrayOf(1, 2, 4, 8, 16)
+        val options = com.andrerinas.openheadunit.fork.ForkAudio.LATENCY_LABELS
+        val values = com.andrerinas.openheadunit.fork.ForkAudio.LATENCY_VALUES
         val currentIndex = values.indexOf(settings.audioLatencyMultiplier).coerceAtLeast(0)
         MaterialAlertDialogBuilder(requireContext(), R.style.DarkAlertDialog)
             .setTitle(R.string.audio_latency_multiplier)
@@ -483,6 +490,36 @@ class QuickSettingsFragment : DialogFragment() {
             .show()
     }
 
+    private fun isLogCapturing(): Boolean =
+        if (settings.logSource == Settings.LogSource.APPLOG_FILE) AppLog.isCapturing else LogExporter.isCapturing
+
+    /** Same behaviour as the capture row in the settings screen. */
+    private fun toggleLogCapture() {
+        val context = requireContext()
+        val exporterLevel = settings.exporterLogLevel
+        if (exporterLevel == LogExporter.LogLevel.SILENT) {
+            ToastUtils.showToast(context, getString(R.string.start_log_capture_in_silent), Toast.LENGTH_LONG, force = true)
+            return
+        }
+        val start = !isLogCapturing()
+        if (settings.logSource == Settings.LogSource.APPLOG_FILE) {
+            settings.exporterCaptureEnabled = start
+            AppLog.init(settings, context.applicationContext)
+            if (start && !AppLog.isCapturing) settings.exporterCaptureEnabled = false
+        } else if (start) {
+            LogExporter.startCapture(context, exporterLevel)
+            settings.exporterCaptureEnabled = true
+        } else {
+            LogExporter.stopCapture()
+            settings.exporterCaptureEnabled = false
+        }
+        AppLog.i("QuickSettings: log capture ${if (isLogCapturing()) "started" else "stopped"} (fork)")
+        ToastUtils.showToast(context,
+            getString(if (isLogCapturing()) R.string.fork_log_capture_started else R.string.fork_log_capture_stopped_toast),
+            Toast.LENGTH_SHORT, force = true)
+        updateSettingsList()
+    }
+
     private fun triggerLogExport() {
         val context = requireContext()
         val exporterLevel = settings.exporterLogLevel
@@ -490,6 +527,10 @@ class QuickSettingsFragment : DialogFragment() {
             ToastUtils.showToast(context, getString(R.string.failed_export_in_silent_logs), Toast.LENGTH_LONG, force = true)
             return
         }
+
+        // Fork: a capture that was running keeps running after the export (a new segment),
+        // so sharing a log mid-drive does not end the recording.
+        val resumeCapture = isLogCapturing()
 
         if (settings.logSource == Settings.LogSource.APPLOG_FILE) {
             if (AppLog.isCapturing) {
@@ -502,6 +543,15 @@ class QuickSettingsFragment : DialogFragment() {
 
         viewLifecycleOwner.lifecycleScope.launch {
             val logFile = LogExporter.saveLogToPublicFile(context, exporterLevel)
+            if (resumeCapture && !isLogCapturing()) {
+                if (settings.logSource == Settings.LogSource.APPLOG_FILE) {
+                    settings.exporterCaptureEnabled = true
+                    AppLog.init(settings, context.applicationContext)
+                } else {
+                    LogExporter.startCapture(context, exporterLevel)
+                    settings.exporterCaptureEnabled = true
+                }
+            }
             updateSettingsList()
 
             if (logFile != null) {

@@ -17,9 +17,21 @@ object AudioJitterBufferPolicy {
     const val ANCHOR_MULTIPLIER = 8
     const val MIN_TARGET_MS = 25L
     const val MAX_TARGET_MS = 400L
+    /**
+     * Fork: dial steps above 16x (24x/32x/40x = 600/800/1000 ms) for WiFi links that stall for
+     * longer than 400 ms. Only those steps may exceed [MAX_TARGET_MS]; 1x..16x are unchanged.
+     */
+    const val FORK_MAX_TARGET_MS = 1000L
+    /** The only dial values allowed past 400 ms; anything else (e.g. a corrupt import) still clamps. */
+    val FORK_DEEP_STEPS = intArrayOf(24, 32, 40)
 
     fun targetMsFor(latencyMultiplier: Int): Long {
         val m = latencyMultiplier.coerceAtLeast(1)
-        return (TARGET_MS * m / ANCHOR_MULTIPLIER).coerceIn(MIN_TARGET_MS, MAX_TARGET_MS)
+        val cap = if (m in FORK_DEEP_STEPS) FORK_MAX_TARGET_MS else MAX_TARGET_MS
+        return (TARGET_MS * m / ANCHOR_MULTIPLIER).coerceIn(MIN_TARGET_MS, cap)
     }
+
+    /** Reserve beyond the stock 400 ms ceiling, 0 for every stock dial step. */
+    fun extraReserveMsFor(latencyMultiplier: Int): Long =
+        (targetMsFor(latencyMultiplier) - MAX_TARGET_MS).coerceAtLeast(0L)
 }

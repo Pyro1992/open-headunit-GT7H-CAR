@@ -1566,6 +1566,11 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
             coveredByOtherApp = true
         }
         if (!DecoderCoverPolicy.shouldReleaseOnCover(App.isPiPActive, isChangingConfigurations)) return
+        // Fork option: keep decoding while covered, so the way back shows the picture at once.
+        if (com.andrerinas.openheadunit.fork.ForkVideo.keepDecoder(this)) {
+            AppLog.i("AapProjectionActivity: covered, keeping the decoder (fork option)")
+            return
+        }
         watchdogHandler.removeCallbacks(releaseDecoderAfterCoverRunnable)
         watchdogHandler.postDelayed(releaseDecoderAfterCoverRunnable, DecoderCoverPolicy.KEEP_DECODER_MS)
     }

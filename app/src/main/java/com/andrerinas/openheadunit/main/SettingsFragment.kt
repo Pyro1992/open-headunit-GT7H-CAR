@@ -2449,11 +2449,8 @@ class SettingsFragment : Fragment() {
             helpResId = R.string.audio_latency_multiplier_help,
             value = "${pendingAudioLatencyMultiplier}x",
             onClick = { _ ->
-                val options = arrayOf(
-                    "1x (lowest latency)", "2x (low latency)", "4x (medium)",
-                    "8x (deep)", "16x (deepest, default)"
-                )
-                val values = intArrayOf(1, 2, 4, 8, 16)
+                val options = com.andrerinas.openheadunit.fork.ForkAudio.LATENCY_LABELS
+                val values = com.andrerinas.openheadunit.fork.ForkAudio.LATENCY_VALUES
                 val currentIndex = values.indexOf(pendingAudioLatencyMultiplier ?: com.andrerinas.openheadunit.decoder.audio.AudioJitterBufferPolicy.DEFAULT_MULTIPLIER).coerceAtLeast(0)
                 AlertDialog.Builder(requireContext())
                     .setTitle(R.string.audio_latency_multiplier)
@@ -2777,6 +2774,19 @@ class SettingsFragment : Fragment() {
             isChecked = com.andrerinas.openheadunit.fork.ForkZbt.keepWatching(requireContext()),
             onCheckedChanged = { isChecked ->
                 com.andrerinas.openheadunit.fork.ForkZbt.setKeepWatching(requireContext(), isChecked)
+                updateSettingsList()
+            }
+        ))
+
+        // Fork: keep the video decoder while another app covers the projection (own preference).
+        items.add(SettingItem.ToggleSettingEntry(
+            stableId = "forkVideoKeepDecoder",
+            searchKeywords = "decoder hintergrund background launcher wechseln ladescreen keyframe video",
+            nameResId = R.string.fork_video_keep_decoder_title,
+            descriptionResId = R.string.fork_video_keep_decoder_summary,
+            isChecked = com.andrerinas.openheadunit.fork.ForkVideo.keepDecoder(requireContext()),
+            onCheckedChanged = { isChecked ->
+                com.andrerinas.openheadunit.fork.ForkVideo.setKeepDecoder(requireContext(), isChecked)
                 updateSettingsList()
             }
         ))
