@@ -34,6 +34,7 @@ object ForkBtModule {
     private const val KEY_AUTO_RECONNECT = "auto_reconnect_on_start"
     private const val KEY_LAST_MAC = "last_mac"
     private const val KEY_LAST_NAME = "last_name"
+    private const val KEY_BT_OFF_IN_SESSION = "bt_off_in_session"
 
     const val DEVICE = "/dev/BT_serial"
     const val STOCK_BT_PACKAGE = "com.szchoiceway.btsuite"
@@ -54,6 +55,16 @@ object ForkBtModule {
     fun autoReconnect(context: Context): Boolean = prefs(context).getBoolean(KEY_AUTO_RECONNECT, false)
     fun setAutoReconnect(context: Context, v: Boolean) =
         prefs(context).edit().putBoolean(KEY_AUTO_RECONNECT, v).apply()
+
+    /**
+     * Like the stock app's "close BT after AA connected" (btsuite: Zlink reports CONNECTED ->
+     * "REBOOT0", or "BTEN=0" on dual-BT units; DISCONNECT -> "REBOOT1"/"BTEN=1"): switch the
+     * module's Bluetooth off while wireless AA runs, so the phone takes calls on the car's own
+     * Bluetooth (BMW CIC with its microphone) instead of the module, which has none.
+     */
+    fun btOffInSession(context: Context): Boolean = prefs(context).getBoolean(KEY_BT_OFF_IN_SESSION, false)
+    fun setBtOffInSession(context: Context, v: Boolean) =
+        prefs(context).edit().putBoolean(KEY_BT_OFF_IN_SESSION, v).apply()
 
     fun lastMac(context: Context): String = prefs(context).getString(KEY_LAST_MAC, "") ?: ""
     fun lastName(context: Context): String = prefs(context).getString(KEY_LAST_NAME, "") ?: ""
@@ -182,14 +193,84 @@ object ForkBtModule {
     fun pinFrom(raw: String): String? =
         raw.lineSequence().map { it.trim() }.firstOrNull { it.startsWith("+PIN=") }?.substringAfter('=')?.trim()
 
-    /** Connect [phone] a little after OHU's module listener was started (the caller pokes first). */
-    fun connectSoon(context: Context, phone: Phone) {
-        val ctx = context.applicationContext
-        scope.launch {
-            delay(CONNECT_AFTER_POKE_MS)
-            AppLog.i("ForkBtModule: reconnecting ${phone.name} (${phone.mac}) now that OHU listens on the module")
-            connect(ctx, phone)
+    private suspend fun waitFor(timeoutMs: Long, cond: () -> Boolean): Boolean {
+        var t = 0L
+        while (t < timeoutMs) {
+            if (cond()) return true
+            delay(250)
+            t += 250
         }
+        return cond()
+    }
+
+    /**
+     * Connect [phone] and start AA with it. [connectedMac] = the phone the module holds now.
+     *
+     * Order matters (test 2026-12-20): OHU's listener starts AA with whatever phone the module
+     * holds within ~4 s. So for another phone the old one is dropped FIRST, then OHU listens,
+     * then the picked phone gets its link. For the phone already held, listening is enough;
+     * it only gets a fresh link if no session came.
+     */
+    fun pick(
+        context: Context,
+        phone: Phone,
+        connectedMac: String?,
+        poke: () -> Unit,
+        isConnected: () -> Boolean,
+    ) {
+        val ctx = context.applicationContext
+        remember(ctx, phone)
+        scope.launch {
+            if (phone.mac.equals(connectedMac, ignoreCase = true)) {
+                AppLog.i("ForkBtModule: ${phone.name} is already on the module; listening only")
+                withContext(Dispatchers.Main) { poke() }
+                if (waitFor(9_000L, isConnected)) {
+                    AppLog.i("ForkBtModule: session came without a fresh link")
+                    return@launch
+                }
+                AppLog.i("ForkBtModule: no session, giving ${phone.name} a fresh link")
+                talk(ctx, listOf("HFPDISC"), 2000L)
+                talk(ctx, listOf("HFPCONN=${phone.mac}"), 2500L)
+                return@launch
+            }
+            AppLog.i("ForkBtModule: switching to ${phone.name} (${phone.mac}); module held ${connectedMac ?: "no phone"}")
+            if (connectedMac != null) talk(ctx, listOf("HFPDISC"), 2500L)
+            withContext(Dispatchers.Main) { poke() }
+            delay(CONNECT_AFTER_POKE_MS)
+            if (isConnected()) {
+                AppLog.i("ForkBtModule: a session started before the link; not touching it")
+                return@launch
+            }
+            val (_, out) = talk(ctx, listOf("HFPCONN=${phone.mac}"), 2500L)
+            if (out.contains("ERR", ignoreCase = true) && phone.index.isNotBlank()) {
+                AppLog.i("ForkBtModule: HFPCONN by address refused, trying the list index ${phone.index}")
+                talk(ctx, listOf("HFPCONN=${phone.index}"), 2500L)
+            }
+        }
+    }
+
+    /**
+     * Remove [phone] from the module's paired list (btsuite deletePairdDev: "PLIST=" + param).
+     * Tries the address first; if it is still listed, the list index. Never "0" (= all).
+     */
+    suspend fun unpair(context: Context, phone: Phone): Boolean = withContext(Dispatchers.IO) {
+        val listed = { raw: String -> parse(raw).first.any { it.mac.equals(phone.mac, ignoreCase = true) } }
+        if (phone.mac.equals(readState(context).connectedMac, ignoreCase = true)) {
+            talk(context, listOf("HFPDISC"), 2000L)
+        }
+        talk(context, listOf("PLIST=${phone.mac}"), 1500L)
+        var raw = talk(context, listOf("PLIST"), 1200L).second
+        if (listed(raw) && phone.index.isNotBlank() && phone.index != "0") {
+            AppLog.i("ForkBtModule: unpair by address left ${phone.mac} listed, trying index ${phone.index}")
+            talk(context, listOf("PLIST=${phone.index}"), 1500L)
+            raw = talk(context, listOf("PLIST"), 1200L).second
+        }
+        val gone = !listed(raw)
+        AppLog.i("ForkBtModule: unpair ${phone.name} (${phone.mac}) -> ${if (gone) "removed" else "still listed"}")
+        if (gone && phone.mac.equals(lastMac(context), ignoreCase = true)) {
+            prefs(context).edit().remove(KEY_LAST_MAC).remove(KEY_LAST_NAME).apply()
+        }
+        gone
     }
 
     /**
@@ -197,6 +278,56 @@ object ForkBtModule {
      * listens, so the phone's AA attempt is lost. Once the service is up, drop and reconnect
      * the last picked phone, unless AA already runs.
      */
+    @Volatile private var btOff = false
+    @Volatile private var btOffUsedReboot = false
+    @Volatile private var btOffAt = 0L
+    @Volatile private var btOffBroken = false
+
+    /** Watch sessions for [btOffInSession]. [connected] emits the live/not-live state. */
+    fun watchSessions(context: Context, connected: kotlinx.coroutines.flow.Flow<Boolean>) {
+        val ctx = context.applicationContext
+        scope.launch {
+            var job: kotlinx.coroutines.Job? = null
+            connected.collect { live ->
+                job?.cancel()
+                job = if (live) scope.launch { sessionUp(ctx) } else scope.launch { sessionDown(ctx) }
+            }
+        }
+    }
+
+    private suspend fun sessionUp(ctx: Context) {
+        if (!btOffInSession(ctx) || btOff) return
+        if (btOffBroken) {
+            AppLog.i("ForkBtModule: BT-off-in-session skipped: it ended the last session")
+            return
+        }
+        delay(6_000L) // let the session settle first; cancelled if it ends meanwhile
+        AppLog.i("ForkBtModule: session runs, switching the module's Bluetooth off (calls go to the car)")
+        btOff = true
+        btOffAt = System.currentTimeMillis()
+        btOffUsedReboot = false
+        talk(ctx, listOf("BTEN=0"), 2000L)
+        val (_, raw) = talk(ctx, listOf("HFPSTAT"), 1200L)
+        val hfp = parse(raw).third?.toIntOrNull() ?: 0
+        if (hfp >= 3) {
+            AppLog.i("ForkBtModule: BTEN=0 left the phone connected (HFPSTAT=$hfp), using REBOOT0 like single-BT units")
+            btOffUsedReboot = true
+            talk(ctx, listOf("REBOOT0"), 1500L)
+        }
+    }
+
+    private suspend fun sessionDown(ctx: Context) {
+        if (!btOff) return
+        val heldMs = System.currentTimeMillis() - btOffAt
+        if (heldMs < 20_000L) {
+            btOffBroken = true
+            AppLog.w("ForkBtModule: the session ended ${heldMs / 1000}s after Bluetooth went off; not doing that again until the app restarts")
+        }
+        AppLog.i("ForkBtModule: session over, switching the module's Bluetooth back on")
+        btOff = false
+        talk(ctx, if (btOffUsedReboot) listOf("REBOOT1", "BTEN=1") else listOf("BTEN=1"), 1500L)
+    }
+
     fun onServiceStarted(context: Context, isConnected: () -> Boolean) {
         if (!autoReconnect(context)) return
         val mac = lastMac(context)

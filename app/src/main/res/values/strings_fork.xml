@@ -46,7 +46,7 @@
     <string name="fork_bt_picker_loading">Asking the Bluetooth module…</string>
     <string name="fork_bt_picker_connected"> (connected)</string>
     <string name="fork_bt_picker_last"> (last used)</string>
-    <string name="fork_bt_picker_pair_new">+ Pair a new phone</string>
+    <string name="fork_bt_picker_pair_new">+ Pair new phone</string>
     <string name="fork_bt_picker_plain">Connect without choosing</string>
     <string name="fork_bt_picker_error">Error: %1$s</string>
     <string name="fork_bt_picker_stock_steals">No list: the stock Bluetooth app is reading the module. Disable it below.</string>
@@ -55,4 +55,17 @@
     <string name="fork_bt_pair_title">Pair a new phone</string>
     <string name="fork_bt_pair_message">The head unit is now visible. On the phone open Bluetooth, choose \"%1$s\" and confirm. PIN if asked: %2$s</string>
     <string name="fork_bt_pair_done">Done</string>
+    <string name="fork_bt_row_connected">Connected</string>
+    <string name="fork_bt_row_last">Last used</string>
+    <string name="fork_bt_row_paired">Paired</string>
+    <string name="fork_bt_row_connect">Connect</string>
+    <string name="fork_bt_row_unpair">Unpair</string>
+    <string name="fork_bt_stock_disable_short">BT app off</string>
+    <string name="fork_bt_stock_enable_short">BT app on</string>
+    <string name="fork_bt_unpair_title">Unpair phone?</string>
+    <string name="fork_bt_unpair_message">Remove %1$s from the head unit? To use it again you have to pair it again (also remove the head unit on the phone).</string>
+    <string name="fork_bt_unpair_done">%1$s unpaired</string>
+    <string name="fork_bt_unpair_failed">%1$s is still paired (see log)</string>
+    <string name="fork_bt_off_in_session_title">BT module off while AA runs (test)</string>
+    <string name="fork_bt_off_in_session_summary">Calls go to the car\'s own Bluetooth (e.g. BMW CIC).</string>
 </resources>

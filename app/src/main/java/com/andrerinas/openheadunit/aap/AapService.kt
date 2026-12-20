@@ -1477,6 +1477,17 @@ class AapService : Service() {
         // give it a fresh link once this service listens on the module.
         if (com.andrerinas.openheadunit.fork.ForkBtModule.deviceExists()) {
             com.andrerinas.openheadunit.fork.ForkBtModule.onServiceStarted(this) { commManager.isConnected }
+            com.andrerinas.openheadunit.fork.ForkBtModule.watchSessions(
+                this,
+                kotlinx.coroutines.flow.flow {
+                    var last: Boolean? = null
+                    while (true) {
+                        val now = commManager.isConnected
+                        if (now != last) { emit(now); last = now }
+                        kotlinx.coroutines.delay(1000)
+                    }
+                },
+            )
         }
         fillBluetoothAddressIfUnset()
         // A force-stop or a crash runs no teardown, so a station stand-down can outlive the process

@@ -44,7 +44,7 @@
     <string name="fork_bt_picker_loading">Frage das Bluetooth-Modul…</string>
     <string name="fork_bt_picker_connected"> (verbunden)</string>
     <string name="fork_bt_picker_last"> (zuletzt)</string>
-    <string name="fork_bt_picker_pair_new">+ Neues Handy koppeln</string>
+    <string name="fork_bt_picker_pair_new">+ Neues Handy</string>
     <string name="fork_bt_picker_plain">Ohne Auswahl verbinden</string>
     <string name="fork_bt_picker_error">Fehler: %1$s</string>
     <string name="fork_bt_picker_stock_steals">Keine Liste: Die Original-Bluetooth-App liest das Modul mit. Unten deaktivieren.</string>
@@ -53,4 +53,17 @@
     <string name="fork_bt_pair_title">Neues Handy koppeln</string>
     <string name="fork_bt_pair_message">Das Radio ist jetzt sichtbar. Am Handy Bluetooth öffnen, \"%1$s\" wählen und bestätigen. PIN falls gefragt: %2$s</string>
     <string name="fork_bt_pair_done">Fertig</string>
+    <string name="fork_bt_row_connected">Verbunden</string>
+    <string name="fork_bt_row_last">Zuletzt benutzt</string>
+    <string name="fork_bt_row_paired">Gekoppelt</string>
+    <string name="fork_bt_row_connect">Verbinden</string>
+    <string name="fork_bt_row_unpair">Entkoppeln</string>
+    <string name="fork_bt_stock_disable_short">BT-App aus</string>
+    <string name="fork_bt_stock_enable_short">BT-App an</string>
+    <string name="fork_bt_unpair_title">Handy entkoppeln?</string>
+    <string name="fork_bt_unpair_message">%1$s vom Radio entfernen? Danach musst du es neu koppeln (am Handy das Radio auch entfernen).</string>
+    <string name="fork_bt_unpair_done">%1$s entkoppelt</string>
+    <string name="fork_bt_unpair_failed">%1$s ist noch gekoppelt (siehe Log)</string>
+    <string name="fork_bt_off_in_session_title">BT-Modul aus, solange AA läuft (Test)</string>
+    <string name="fork_bt_off_in_session_summary">Anrufe gehen dann ans Auto-Bluetooth (z. B. BMW CIC).</string>
 </resources>
