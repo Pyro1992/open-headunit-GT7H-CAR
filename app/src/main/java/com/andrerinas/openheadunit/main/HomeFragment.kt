@@ -2178,11 +2178,23 @@ class HomeFragment : Fragment() {
                 if (NativeAaHandshakeManager.transportRoute(requireContext()) == ExternalBtTransportPolicy.Route.HCT) {
                     showManufacturerPhoneSelector()
                 } else if (route == ExternalBtTransportPolicy.WifiButton.MODULE) {
-                    ToastUtils.showToast(requireContext(), getString(R.string.searching_phone), Toast.LENGTH_SHORT)
-                    val intent = Intent(requireContext(), AapService::class.java).apply {
-                        action = AapService.ACTION_NATIVE_AA_POKE
+                    val plainModuleConnect = {
+                        ToastUtils.showToast(requireContext(), getString(R.string.searching_phone), Toast.LENGTH_SHORT)
+                        val intent = Intent(requireContext(), AapService::class.java).apply {
+                            action = AapService.ACTION_NATIVE_AA_POKE
+                        }
+                        ContextCompat.startForegroundService(requireContext(), intent)
                     }
-                    ContextCompat.startForegroundService(requireContext(), intent)
+                    // Fork (experimental): pick which paired phone the module connects.
+                    if (com.andrerinas.openheadunit.fork.ForkBtModule.picker(requireContext()) &&
+                        com.andrerinas.openheadunit.fork.ForkBtModule.deviceExists()
+                    ) {
+                        com.andrerinas.openheadunit.fork.ForkBtModuleDialog.show(
+                            requireContext(), viewLifecycleOwner.lifecycleScope
+                        ) { if (isAdded) plainModuleConnect() }
+                    } else {
+                        plainModuleConnect()
+                    }
                 } else if (route == ExternalBtTransportPolicy.WifiButton.REFUSED) {
                     AppLog.i(
                         "HomeFragment: WiFi button refused: route=$route, daemon answer=" +
