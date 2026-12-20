@@ -2803,6 +2803,18 @@ class SettingsFragment : Fragment() {
                 updateSettingsList()
             }
         ))
+        items.add(SettingItem.ToggleSettingEntry(
+            stableId = "forkBtOffInSession",
+            searchKeywords = "bluetooth aus trennen anruf telefon mikrofon cic bmw auto connected",
+            nameResId = R.string.fork_bt_off_in_session_title,
+            descriptionResId = R.string.fork_bt_off_in_session_summary,
+            isChecked = com.andrerinas.openheadunit.fork.ForkBtModule.btOffInSession(requireContext()),
+            onCheckedChanged = { isChecked ->
+                com.andrerinas.openheadunit.fork.ForkBtModule.setBtOffInSession(requireContext(), isChecked)
+                if (isChecked) com.andrerinas.openheadunit.fork.ForkWifi.askRootAsync(requireContext(), viewLifecycleOwner.lifecycleScope)
+                updateSettingsList()
+            }
+        ))
         if (com.andrerinas.openheadunit.fork.ForkBtModule.stockBtInstalled(requireContext())) {
             items.add(SettingItem.SettingEntry(
                 stableId = "forkBtStockApp",

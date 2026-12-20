@@ -2,9 +2,21 @@ package com.andrerinas.openheadunit.fork
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.util.TypedValue
+import android.view.Gravity
+import android.view.ViewGroup
+import android.widget.Button
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleCoroutineScope
+import com.andrerinas.openheadunit.App
 import com.andrerinas.openheadunit.R
 import com.andrerinas.openheadunit.aap.AapService
 import com.andrerinas.openheadunit.utils.AppLog
@@ -14,17 +26,41 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * Fork-only phone picker for the ZXW/KSW Bluetooth module: lists the module's paired phones,
- * connects the chosen one (OHU starts listening first, then the phone gets a fresh link and
- * starts AA), pairs a new phone, and can switch the stock Bluetooth app off/on.
+ * Fork-only phone picker for the ZXW/KSW Bluetooth module: big rows with the module's paired
+ * phones (connect / unpair), pair a new phone, switch the stock Bluetooth app off/on, or
+ * connect the old way.
  */
 object ForkBtModuleDialog {
+
+    private const val GREEN = 0xFF2E7D32.toInt()
+    private const val RED = 0xFFB3261E.toInt()
+    private const val CARD = 0xFF2A2D31.toInt()
+    private const val CARD_ACTIVE = 0xFF1B3A2A.toInt()
 
     private fun poke(context: Context) {
         ContextCompat.startForegroundService(
             context,
             Intent(context, AapService::class.java).setAction(AapService.ACTION_NATIVE_AA_POKE),
         )
+    }
+
+    private fun dp(context: Context, v: Int) =
+        TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), context.resources.displayMetrics).toInt()
+
+    private fun rounded(color: Int, radius: Int) = GradientDrawable().apply {
+        setColor(color)
+        cornerRadius = radius.toFloat()
+    }
+
+    private fun bigButton(context: Context, text: String, color: Int, onClick: () -> Unit) = Button(context).apply {
+        this.text = text
+        isAllCaps = false
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
+        setTextColor(Color.WHITE)
+        background = rounded(color, dp(context, 12))
+        setPadding(dp(context, 20), 0, dp(context, 20), 0)
+        minHeight = dp(context, 64)
+        setOnClickListener { onClick() }
     }
 
     /** [onPlainConnect] = the old behaviour (connect without choosing). */
@@ -50,48 +86,142 @@ object ForkBtModuleDialog {
         stockOn: Boolean,
         onPlainConnect: () -> Unit,
     ) {
-        val phones = state.phones
-        val labels = phones.map { p ->
-            val mark = when {
-                p.mac.equals(state.connectedMac, ignoreCase = true) -> context.getString(R.string.fork_bt_picker_connected)
-                p.mac.equals(ForkBtModule.lastMac(context), ignoreCase = true) -> context.getString(R.string.fork_bt_picker_last)
-                else -> ""
-            }
-            "${p.name}$mark"
-        }.toMutableList()
-        val pairIndex = labels.size
-        labels.add(context.getString(R.string.fork_bt_picker_pair_new))
-        val stockIndex = labels.size
-        labels.add(context.getString(if (stockOn) R.string.fork_bt_stock_disable else R.string.fork_bt_stock_enable))
+        val pad = dp(context, 20)
+        val root = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(pad, dp(context, 8), pad, dp(context, 8))
+        }
+        var dialog: AlertDialog? = null
 
         val message = when {
             !state.ok -> context.getString(R.string.fork_bt_picker_error, state.error ?: "?")
-            phones.isEmpty() && stockOn -> context.getString(R.string.fork_bt_picker_stock_steals)
-            phones.isEmpty() -> context.getString(R.string.fork_bt_picker_empty)
+            state.phones.isEmpty() && stockOn -> context.getString(R.string.fork_bt_picker_stock_steals)
+            state.phones.isEmpty() -> context.getString(R.string.fork_bt_picker_empty)
             else -> null
         }
+        if (message != null) {
+            root.addView(TextView(context).apply {
+                text = message
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
+                setTextColor(0xFFFFB4AB.toInt())
+                setPadding(0, 0, 0, dp(context, 12))
+            })
+        }
 
-        val b = MaterialAlertDialogBuilder(context, R.style.DarkAlertDialog)
-            .setTitle(R.string.fork_bt_picker_title)
-            .setItems(labels.toTypedArray()) { _, which ->
-                when {
-                    which < phones.size -> connect(context, phones[which])
-                    which == pairIndex -> pair(context, scope)
-                    which == stockIndex -> toggleStock(context, scope, !stockOn)
+        for (phone in state.phones) {
+            val connected = phone.mac.equals(state.connectedMac, ignoreCase = true)
+            val last = phone.mac.equals(ForkBtModule.lastMac(context), ignoreCase = true)
+            val row = LinearLayout(context).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                background = rounded(if (connected) CARD_ACTIVE else CARD, dp(context, 14))
+                setPadding(dp(context, 18), dp(context, 12), dp(context, 12), dp(context, 12))
+                minimumHeight = dp(context, 88)
+                isClickable = true
+                setOnClickListener {
+                    dialog?.dismiss()
+                    connect(context, phone, state.connectedMac)
                 }
             }
-            .setNeutralButton(R.string.fork_bt_picker_plain) { _, _ -> onPlainConnect() }
+            val texts = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+            texts.addView(TextView(context).apply {
+                text = phone.name
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 24f)
+                setTypeface(typeface, Typeface.BOLD)
+                setTextColor(Color.WHITE)
+            })
+            val sub = when {
+                connected -> context.getString(R.string.fork_bt_row_connected)
+                last -> context.getString(R.string.fork_bt_row_last)
+                else -> context.getString(R.string.fork_bt_row_paired)
+            }
+            texts.addView(TextView(context).apply {
+                text = sub
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+                setTextColor(if (connected) 0xFF8BE0A4.toInt() else 0xFFB0B4BA.toInt())
+            })
+            row.addView(texts, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            row.addView(bigButton(context, context.getString(R.string.fork_bt_row_connect), GREEN) {
+                dialog?.dismiss()
+                connect(context, phone, state.connectedMac)
+            }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(context, 64)).apply {
+                marginEnd = dp(context, 10)
+            })
+            row.addView(bigButton(context, context.getString(R.string.fork_bt_row_unpair), RED) {
+                confirmUnpair(context, scope, phone) {
+                    dialog?.dismiss()
+                    show(context, scope, onPlainConnect)
+                }
+            }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(context, 64)))
+            root.addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                bottomMargin = dp(context, 12)
+            })
+        }
+
+        val actions = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(0, dp(context, 8), 0, 0)
+        }
+        val lp = { LinearLayout.LayoutParams(0, dp(context, 64), 1f).apply { marginEnd = dp(context, 10) } }
+        actions.addView(bigButton(context, context.getString(R.string.fork_bt_picker_pair_new), 0xFF3B5BA9.toInt()) {
+            dialog?.dismiss()
+            pair(context, scope)
+        }, lp())
+        actions.addView(bigButton(context, context.getString(R.string.fork_bt_picker_plain), 0xFF44474E.toInt()) {
+            dialog?.dismiss()
+            onPlainConnect()
+        }, lp())
+        actions.addView(bigButton(
+            context,
+            context.getString(if (stockOn) R.string.fork_bt_stock_disable_short else R.string.fork_bt_stock_enable_short),
+            0xFF44474E.toInt(),
+        ) {
+            dialog?.dismiss()
+            toggleStock(context, scope, !stockOn)
+        }, LinearLayout.LayoutParams(0, dp(context, 64), 1f))
+        root.addView(actions)
+
+        val scroll = ScrollView(context).apply { addView(root) }
+        dialog = MaterialAlertDialogBuilder(context, R.style.DarkAlertDialog)
+            .setTitle(R.string.fork_bt_picker_title)
+            .setView(scroll)
             .setNegativeButton(android.R.string.cancel, null)
-        // setItems and setMessage exclude each other; put a problem in the title row instead.
-        if (message != null) b.setTitle(context.getString(R.string.fork_bt_picker_title) + "\n" + message)
-        b.show()
+            .show()
+        // Use most of the head unit's wide screen.
+        dialog.window?.setLayout(
+            (context.resources.displayMetrics.widthPixels * 0.8).toInt(),
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+        )
     }
 
-    private fun connect(context: Context, phone: ForkBtModule.Phone) {
-        AppLog.i("ForkBtModuleDialog: picked ${phone.name} (${phone.mac}); starting OHU's module listener first")
+    private fun connect(context: Context, phone: ForkBtModule.Phone, connectedMac: String?) {
+        AppLog.i("ForkBtModuleDialog: picked ${phone.name} (${phone.mac}), module holds ${connectedMac ?: "none"}")
         Toast.makeText(context, context.getString(R.string.fork_bt_picker_connecting, phone.name), Toast.LENGTH_LONG).show()
-        poke(context)
-        ForkBtModule.connectSoon(context, phone)
+        val app = context.applicationContext
+        ForkBtModule.pick(
+            app, phone, connectedMac,
+            poke = { poke(app) },
+            isConnected = { App.provide(app).commManager.isConnected },
+        )
+    }
+
+    private fun confirmUnpair(context: Context, scope: LifecycleCoroutineScope, phone: ForkBtModule.Phone, after: () -> Unit) {
+        MaterialAlertDialogBuilder(context, R.style.DarkAlertDialog)
+            .setTitle(R.string.fork_bt_unpair_title)
+            .setMessage(context.getString(R.string.fork_bt_unpair_message, phone.name))
+            .setPositiveButton(R.string.fork_bt_row_unpair) { _, _ ->
+                scope.launch {
+                    val ok = ForkBtModule.unpair(context, phone)
+                    Toast.makeText(
+                        context,
+                        context.getString(if (ok) R.string.fork_bt_unpair_done else R.string.fork_bt_unpair_failed, phone.name),
+                        Toast.LENGTH_LONG,
+                    ).show()
+                    after()
+                }
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
     }
 
     private fun pair(context: Context, scope: LifecycleCoroutineScope) {
