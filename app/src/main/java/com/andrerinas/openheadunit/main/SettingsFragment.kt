@@ -2778,6 +2778,48 @@ class SettingsFragment : Fragment() {
             }
         ))
 
+        // Fork (experimental): phone picker on the ZXW/KSW Bluetooth module (root).
+        items.add(SettingItem.ToggleSettingEntry(
+            stableId = "forkBtPicker",
+            searchKeywords = "bluetooth telefon handy auswahl phone picker koppeln pair modul zlink bt app",
+            nameResId = R.string.fork_bt_picker_setting_title,
+            descriptionResId = R.string.fork_bt_picker_setting_summary,
+            isChecked = com.andrerinas.openheadunit.fork.ForkBtModule.picker(requireContext()),
+            onCheckedChanged = { isChecked ->
+                com.andrerinas.openheadunit.fork.ForkBtModule.setPicker(requireContext(), isChecked)
+                if (isChecked) com.andrerinas.openheadunit.fork.ForkWifi.askRootAsync(requireContext(), viewLifecycleOwner.lifecycleScope)
+                updateSettingsList()
+            }
+        ))
+        items.add(SettingItem.ToggleSettingEntry(
+            stableId = "forkBtAutoReconnect",
+            searchKeywords = "bluetooth handy neu verbinden start boot reconnect modul",
+            nameResId = R.string.fork_bt_auto_reconnect_title,
+            descriptionResId = R.string.fork_bt_auto_reconnect_summary,
+            isChecked = com.andrerinas.openheadunit.fork.ForkBtModule.autoReconnect(requireContext()),
+            onCheckedChanged = { isChecked ->
+                com.andrerinas.openheadunit.fork.ForkBtModule.setAutoReconnect(requireContext(), isChecked)
+                if (isChecked) com.andrerinas.openheadunit.fork.ForkWifi.askRootAsync(requireContext(), viewLifecycleOwner.lifecycleScope)
+                updateSettingsList()
+            }
+        ))
+        if (com.andrerinas.openheadunit.fork.ForkBtModule.stockBtInstalled(requireContext())) {
+            items.add(SettingItem.SettingEntry(
+                stableId = "forkBtStockApp",
+                searchKeywords = "original bluetooth app btsuite telefon deaktivieren aktivieren",
+                nameResId = R.string.fork_bt_stock_title,
+                value = getString(
+                    if (com.andrerinas.openheadunit.fork.ForkBtModule.stockBtEnabled(requireContext())) R.string.fork_bt_stock_state_on
+                    else R.string.fork_bt_stock_state_off
+                ),
+                onClick = { _ ->
+                    com.andrerinas.openheadunit.fork.ForkBtModuleDialog.confirmStockToggle(
+                        requireContext(), viewLifecycleOwner.lifecycleScope
+                    ) { if (isAdded) updateSettingsList() }
+                }
+            ))
+        }
+
         // Fork: keep the video decoder while another app covers the projection (own preference).
         items.add(SettingItem.ToggleSettingEntry(
             stableId = "forkVideoKeepDecoder",

@@ -1473,6 +1473,11 @@ class AapService : Service() {
             stopSelf()
             return
         }
+        // Fork (experimental): the module linked the phone during boot, before anyone listened;
+        // give it a fresh link once this service listens on the module.
+        if (com.andrerinas.openheadunit.fork.ForkBtModule.deviceExists()) {
+            com.andrerinas.openheadunit.fork.ForkBtModule.onServiceStarted(this) { commManager.isConnected }
+        }
         fillBluetoothAddressIfUnset()
         // A force-stop or a crash runs no teardown, so a station stand-down can outlive the process
         // that made it. Putting the network back here is what keeps that from stranding the unit off
