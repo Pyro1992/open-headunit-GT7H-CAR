@@ -19,4 +19,12 @@
     <string name="fork_log_capture_stopped">Keine Aufnahme – tippen zum Starten</string>
     <string name="fork_log_capture_started">Log-Aufnahme gestartet</string>
     <string name="fork_log_capture_stopped_toast">Log-Aufnahme gestoppt</string>
+    <string name="fork_video_own_task_title">Projektion im eigenen Fenster (Test)</string>
+    <string name="fork_video_own_task_summary">App-Icon beendet die laufende Projektion nicht mehr.</string>
+    <string name="fork_wifi_root_scan_pause_title">WLAN-Suche per Root pausieren (Test)</string>
+    <string name="fork_wifi_root_scan_pause_summary">Stoppt WLAN-Scans alle 30 s während AA kabellos läuft.</string>
+    <string name="fork_wifi_auto_enable_title">WLAN automatisch einschalten (Test)</string>
+    <string name="fork_wifi_auto_enable_summary">Schaltet WLAN per Root/ADB ein, wenn AA es braucht.</string>
+    <string name="fork_root_granted">Root-Rechte erhalten</string>
+    <string name="fork_root_denied">Kein Root – Self-ADB wird genutzt</string>
 </resources>

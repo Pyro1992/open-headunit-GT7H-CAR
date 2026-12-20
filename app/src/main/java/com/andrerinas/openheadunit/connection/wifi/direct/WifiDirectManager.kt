@@ -2182,7 +2182,23 @@ class WifiDirectManager(private val context: Context) : WifiP2pManager.Connectio
             // this method every ten seconds while the handshake waits for one.
             val attempt = ++wifiEnableAttempts
             if (Build.VERSION.SDK_INT >= 29) {
-                if (attempt == 1) {
+                if (attempt == 1 && com.andrerinas.openheadunit.fork.ForkWifi.autoEnable(context)) {
+                    // Fork: switch the radio on as root (Magisk) or over Self-ADB. The P2P-enabled
+                    // broadcast that follows starts the group again by itself.
+                    AppLog.i("WifiDirectManager: WiFi is off, switching it on via root/Self-ADB (fork option).")
+                    recoveryScope.launch {
+                        val (code, out, route) = com.andrerinas.openheadunit.fork.ForkWifi.exec(context, "svc wifi enable")
+                        if (code == 0) {
+                            AppLog.i("WifiDirectManager: 'svc wifi enable' ran via $route.")
+                        } else {
+                            AppLog.w("WifiDirectManager: 'svc wifi enable' via $route failed (code=$code): ${out.take(200)}")
+                            android.os.Handler(android.os.Looper.getMainLooper()).post {
+                                showToast(context.getString(R.string.native_aa_requires_wifi))
+                                ConnectionIssues.raise(context, ConnectionIssue.WIFI_RADIO_OFF)
+                            }
+                        }
+                    }
+                } else if (attempt == 1) {
                     AppLog.i("WifiDirectManager: WiFi is off and this Android does not let an app switch it on.")
                     showToast(context.getString(R.string.native_aa_requires_wifi))
                     ConnectionIssues.raise(context, ConnectionIssue.WIFI_RADIO_OFF)

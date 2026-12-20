@@ -1323,7 +1323,8 @@ class CommManager(
             if (settings.disableBtDuringProjection) {
                 BluetoothHelper.setBluetoothEnabled(context, false)
             }
-            if (settings.pauseWifiScanSelfAdb && transport.isWireless) {
+            if ((settings.pauseWifiScanSelfAdb ||
+                    com.andrerinas.openheadunit.fork.ForkWifi.rootScanPause(context)) && transport.isWireless) {
                 pauseWifiScanViaSelfAdb(true)
             }
         } catch (e: Exception) {
@@ -1848,7 +1849,14 @@ class CommManager(
                     null
                 }
                 val fullCmd = listOfNotNull(scanAlwaysCmd, autojoinCmd).joinToString("; ")
-                val (code, out) = com.andrerinas.openheadunit.utils.adb.AdbManager.exec(context, fullCmd)
+                // Fork: run as root (Magisk) when that option is on; Self-ADB stays the fallback.
+                val (code, out) = if (com.andrerinas.openheadunit.fork.ForkWifi.rootScanPause(context)) {
+                    val (c, o, route) = com.andrerinas.openheadunit.fork.ForkWifi.exec(context, fullCmd)
+                    AppLog.i("CommManager: Wi-Fi scan ${if (pause) "pause" else "restore"} ran via $route (fork option), code=$c")
+                    c to o
+                } else {
+                    com.andrerinas.openheadunit.utils.adb.AdbManager.exec(context, fullCmd)
+                }
                 if (pause) {
                     if (code == 0) {
                         wifiScanPausedBySelfAdb = true

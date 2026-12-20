@@ -118,7 +118,7 @@ import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.ExternalBtTran
 import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.NativeAaHandshakeManager
 import java.io.File
 
-class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, VideoDimensionsListener {
+open class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, VideoDimensionsListener {
 
     private enum class OverlayState { STARTING, RECONNECTING, USB_IDLE, HIDDEN }
 
@@ -3411,8 +3411,19 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         /** Set when projection stopped behind a foreign app (e.g. OEM NTG / radio), not our own Home. */
         @Volatile var coveredByOtherApp: Boolean = false
 
+        /**
+         * The projection class to start. With the fork option "own task" it is the subclass that
+         * lives in its own task, so the launcher icon (MainActivity, singleTask) can't clear it.
+         */
+        fun projectionClass(context: Context): Class<out AapProjectionActivity> =
+            if (com.andrerinas.openheadunit.fork.ForkVideo.ownTask(context)) {
+                AapProjectionOwnTaskActivity::class.java
+            } else {
+                AapProjectionActivity::class.java
+            }
+
         fun intent(context: Context): Intent {
-            val aapIntent = Intent(context, AapProjectionActivity::class.java)
+            val aapIntent = Intent(context, projectionClass(context))
             aapIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             return aapIntent
         }

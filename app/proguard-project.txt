@@ -55,3 +55,10 @@
 
 # Instantiated by Shizuku in a separate process using its class name and public constructor.
 -keep class com.andrerinas.openheadunit.connection.wifi.scan.WifiScanUserService { *; }
+
+# --- app_process entry points ---
+# Started by name over Self-ADB/root (`app_process ... WifiScanShellHelper`), never referenced from
+# code, so R8 removed it and the "Pause Wi-Fi scans" switch only printed "Aborted".
+-keep class com.andrerinas.openheadunit.connection.wifi.scan.WifiScanShellHelper {
+    public static void main(java.lang.String[]);
+}

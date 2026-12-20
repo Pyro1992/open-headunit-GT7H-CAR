@@ -5044,7 +5044,7 @@ class AapService : Service() {
             // Keep Open Headunit in foreground while the launched app runs in background
             withContext(Dispatchers.Main) {
                 val returnIntent = if (commManager.isConnected) {
-                    Intent(this@AapService, AapProjectionActivity::class.java)
+                    Intent(this@AapService, AapProjectionActivity.projectionClass(this@AapService))
                 } else {
                     Intent(this@AapService, com.andrerinas.openheadunit.main.MainActivity::class.java)
                 }
