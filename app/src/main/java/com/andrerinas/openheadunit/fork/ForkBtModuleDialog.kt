@@ -170,14 +170,6 @@ object ForkBtModuleDialog {
         actions.addView(bigButton(context, context.getString(R.string.fork_bt_picker_plain), 0xFF44474E.toInt()) {
             dialog?.dismiss()
             onPlainConnect()
-        }, lp())
-        actions.addView(bigButton(
-            context,
-            context.getString(if (stockOn) R.string.fork_bt_stock_disable_short else R.string.fork_bt_stock_enable_short),
-            0xFF44474E.toInt(),
-        ) {
-            dialog?.dismiss()
-            toggleStock(context, scope, !stockOn)
         }, LinearLayout.LayoutParams(0, dp(context, 64), 1f))
         root.addView(actions)
 
