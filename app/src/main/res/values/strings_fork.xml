@@ -21,4 +21,12 @@
     <string name="fork_log_capture_stopped">Not recording – tap to start</string>
     <string name="fork_log_capture_started">Log capture started</string>
     <string name="fork_log_capture_stopped_toast">Log capture stopped</string>
+    <string name="fork_video_own_task_title">Projection in its own window (test)</string>
+    <string name="fork_video_own_task_summary">The app icon no longer closes a running projection.</string>
+    <string name="fork_wifi_root_scan_pause_title">Pause WiFi scans as root (test)</string>
+    <string name="fork_wifi_root_scan_pause_summary">Stops the 30 s WiFi scans while wireless AA runs.</string>
+    <string name="fork_wifi_auto_enable_title">Switch WiFi on automatically (test)</string>
+    <string name="fork_wifi_auto_enable_summary">Turns WiFi on via root/ADB when wireless AA needs it.</string>
+    <string name="fork_root_granted">Root granted</string>
+    <string name="fork_root_denied">No root, using Self-ADB</string>
 </resources>

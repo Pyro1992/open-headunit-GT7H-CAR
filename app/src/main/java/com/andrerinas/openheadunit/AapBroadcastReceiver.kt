@@ -83,7 +83,7 @@ class AapBroadcastReceiver : BroadcastReceiver() {
                     screenless, component.commManager.connectionState.value is CommManager.ConnectionState.TransportStarted) &&
                 ProjectionRaiseGate.allows(SelfModeCallRaisePolicy.Trigger.SINK_SETUP, opensProjection = true)
             ) {
-                val aapIntent = Intent(context, AapProjectionActivity::class.java)
+                val aapIntent = Intent(context, AapProjectionActivity.projectionClass(context))
                 aapIntent.putExtra(AapProjectionActivity.EXTRA_FOCUS, true)
                 aapIntent.flags = FLAG_ACTIVITY_NEW_TASK
                 context.startActivity(aapIntent)

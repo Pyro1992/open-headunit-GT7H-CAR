@@ -2791,6 +2791,47 @@ class SettingsFragment : Fragment() {
             }
         ))
 
+        // Fork (experimental): projection in its own task, so the app icon can't finish it.
+        items.add(SettingItem.ToggleSettingEntry(
+            stableId = "forkVideoOwnTask",
+            searchKeywords = "decoder hintergrund background launcher icon task projektion zurück",
+            nameResId = R.string.fork_video_own_task_title,
+            descriptionResId = R.string.fork_video_own_task_summary,
+            isChecked = com.andrerinas.openheadunit.fork.ForkVideo.ownTask(requireContext()),
+            onCheckedChanged = { isChecked ->
+                com.andrerinas.openheadunit.fork.ForkVideo.setOwnTask(requireContext(), isChecked)
+                updateSettingsList()
+            }
+        ))
+
+        // Fork (experimental): pause station WiFi scans as root during wireless sessions.
+        items.add(SettingItem.ToggleSettingEntry(
+            stableId = "forkWifiRootScanPause",
+            searchKeywords = "wlan wifi scan suche root magisk aussetzer dropout ton audio",
+            nameResId = R.string.fork_wifi_root_scan_pause_title,
+            descriptionResId = R.string.fork_wifi_root_scan_pause_summary,
+            isChecked = com.andrerinas.openheadunit.fork.ForkWifi.rootScanPause(requireContext()),
+            onCheckedChanged = { isChecked ->
+                com.andrerinas.openheadunit.fork.ForkWifi.setRootScanPause(requireContext(), isChecked)
+                if (isChecked) com.andrerinas.openheadunit.fork.ForkWifi.askRootAsync(requireContext(), viewLifecycleOwner.lifecycleScope)
+                updateSettingsList()
+            }
+        ))
+
+        // Fork (experimental): switch WiFi on via root/Self-ADB when wireless AA needs it.
+        items.add(SettingItem.ToggleSettingEntry(
+            stableId = "forkWifiAutoEnable",
+            searchKeywords = "wlan wifi einschalten enable root magisk adb aus off",
+            nameResId = R.string.fork_wifi_auto_enable_title,
+            descriptionResId = R.string.fork_wifi_auto_enable_summary,
+            isChecked = com.andrerinas.openheadunit.fork.ForkWifi.autoEnable(requireContext()),
+            onCheckedChanged = { isChecked ->
+                com.andrerinas.openheadunit.fork.ForkWifi.setAutoEnable(requireContext(), isChecked)
+                if (isChecked) com.andrerinas.openheadunit.fork.ForkWifi.askRootAsync(requireContext(), viewLifecycleOwner.lifecycleScope)
+                updateSettingsList()
+            }
+        ))
+
         // Lets automation apps such as Tasker rewrite this unit's setup and drive the log
         // capture. Connecting and disconnecting work with this off.
         items.add(SettingItem.ToggleSettingEntry(
@@ -6336,4 +6377,5 @@ internal class OpenAnyFiles : androidx.activity.result.contract.ActivityResultCo
         if (clip != null && clip.itemCount > 0) return (0 until clip.itemCount).mapNotNull { clip.getItemAt(it).uri }
         return listOfNotNull(intent.data)
     }
+
 }
