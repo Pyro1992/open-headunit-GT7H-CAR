@@ -2547,6 +2547,30 @@ class SettingsFragment : Fragment() {
             }
         ))
 
+        // Fork: when the startup app starts after OHU (own preference, applied immediately).
+        items.add(SettingItem.SettingEntry(
+            stableId = "forkStartupAppDelay",
+            nameResId = R.string.fork_startup_delay_title,
+            searchKeywords = "startup app mitstart blitzer verzögerung delay wartezeit sekunden",
+            value = com.andrerinas.openheadunit.fork.ForkStartupApp.delayLabel(
+                com.andrerinas.openheadunit.fork.ForkStartupApp.delayMs(requireContext())),
+            onClick = { _ ->
+                val fsa = com.andrerinas.openheadunit.fork.ForkStartupApp
+                val labels = fsa.DELAYS_MS.mapIndexed { i, ms ->
+                    if (i == 0) getString(R.string.fork_startup_delay_default, fsa.delayLabel(ms)) else fsa.delayLabel(ms)
+                }.toTypedArray()
+                val current = fsa.DELAYS_MS.indexOf(fsa.delayMs(requireContext()))
+                MaterialAlertDialogBuilder(requireContext(), R.style.DarkAlertDialog)
+                    .setTitle(R.string.fork_startup_delay_title)
+                    .setSingleChoiceItems(labels, current) { dialog, which ->
+                        fsa.setDelayMs(requireContext(), fsa.DELAYS_MS[which])
+                        dialog.dismiss()
+                        updateSettingsList()
+                    }
+                    .show()
+            }
+        ))
+
         items.add(SettingItem.SettingEntry(
             stableId = "autoStartSettings",
             nameResId = R.string.auto_start_settings,

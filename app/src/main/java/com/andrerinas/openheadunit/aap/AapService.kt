@@ -5043,7 +5043,11 @@ class AapService : Service() {
             ?.takeIf { it != com.andrerinas.openheadunit.main.FavoriteTarget.Empty } ?: return
         startupAppLaunched = true
         serviceScope.launch(Dispatchers.IO) {
-            delay(1500)
+            // Fork: the wait is a setting (upstream: 1.5 s); longer lets an app that is still
+            // coming up show in the "already runs" check.
+            val waitMs = com.andrerinas.openheadunit.fork.ForkStartupApp.delayMs(this@AapService)
+            AppLog.i("AapService: startup background app in ${waitMs} ms")
+            delay(waitMs)
             if (!ZlinkBapAccPolicy.ignitionOn(this@AapService) || AccPowerState.isOff) return@launch
             // Fork option: not again when it already runs (upstream's flag is lost with the process).
             if (com.andrerinas.openheadunit.fork.ForkStartupApp.shouldSkip(this@AapService, target)) return@launch
