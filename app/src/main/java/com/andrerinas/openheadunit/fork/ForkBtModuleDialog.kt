@@ -34,6 +34,7 @@ object ForkBtModuleDialog {
 
     private const val GREEN = 0xFF2E7D32.toInt()
     private const val RED = 0xFFB3261E.toInt()
+    private const val ORANGE = 0xFFB86E00.toInt()
     private const val CARD = 0xFF2A2D31.toInt()
     private const val CARD_ACTIVE = 0xFF1B3A2A.toInt()
 
@@ -108,7 +109,9 @@ object ForkBtModuleDialog {
             })
         }
 
-        for (phone in state.phones) {
+        // the last used phone first
+        val lastMac = ForkBtModule.lastMac(context)
+        for (phone in state.phones.sortedByDescending { it.mac.equals(lastMac, ignoreCase = true) }) {
             val connected = phone.mac.equals(state.connectedMac, ignoreCase = true)
             val last = phone.mac.equals(ForkBtModule.lastMac(context), ignoreCase = true)
             val row = LinearLayout(context).apply {
@@ -147,6 +150,18 @@ object ForkBtModuleDialog {
             }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(context, 64)).apply {
                 marginEnd = dp(context, 10)
             })
+            if (connected) {
+                row.addView(bigButton(context, context.getString(R.string.fork_bt_row_disconnect), ORANGE) {
+                    dialog?.dismiss()
+                    AppLog.i("ForkBtModuleDialog: disconnect ${phone.name} (${phone.mac})")
+                    scope.launch {
+                        ForkBtModule.disconnect(context.applicationContext)
+                        Toast.makeText(context, context.getString(R.string.fork_bt_disconnected, phone.name), Toast.LENGTH_SHORT).show()
+                    }
+                }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(context, 64)).apply {
+                    marginEnd = dp(context, 10)
+                })
+            }
             row.addView(bigButton(context, context.getString(R.string.fork_bt_row_unpair), RED) {
                 confirmUnpair(context, scope, phone) {
                     dialog?.dismiss()
@@ -167,10 +182,15 @@ object ForkBtModuleDialog {
             dialog?.dismiss()
             pair(context, scope)
         }, lp())
-        actions.addView(bigButton(context, context.getString(R.string.fork_bt_picker_plain), 0xFF44474E.toInt()) {
-            dialog?.dismiss()
-            onPlainConnect()
-        }, LinearLayout.LayoutParams(0, dp(context, 64), 1f))
+        // instead of "connect without picking": the phone used last time (remembered by the app)
+        if (lastMac.isNotBlank()) {
+            val lastPhone = state.phones.firstOrNull { it.mac.equals(lastMac, ignoreCase = true) }
+                ?: ForkBtModule.Phone("", lastMac, ForkBtModule.lastName(context))
+            actions.addView(bigButton(context, context.getString(R.string.fork_bt_picker_last_used, lastPhone.name.ifBlank { lastMac }), GREEN) {
+                dialog?.dismiss()
+                connect(context, lastPhone, state.connectedMac)
+            }, LinearLayout.LayoutParams(0, dp(context, 64), 1f))
+        }
         root.addView(actions)
 
         val scroll = ScrollView(context).apply { addView(root) }

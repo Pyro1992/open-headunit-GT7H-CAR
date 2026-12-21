@@ -188,6 +188,11 @@ object ForkBtModule {
         "$out1\n$out2".trim()
     }
 
+    /** Drop the phone the module holds (stays paired; the module may take it back by itself later). */
+    suspend fun disconnect(context: Context): String = withContext(Dispatchers.IO) {
+        talk(context, listOf("HFPDISC"), 2000L).second
+    }
+
     /** Make the module visible for a new phone (PIN as the module reports it, usually 0000). */
     suspend fun startPairing(context: Context): String = withContext(Dispatchers.IO) {
         talk(context, listOf("PAIR=1", "PIN", "NAME"), 1500L).second

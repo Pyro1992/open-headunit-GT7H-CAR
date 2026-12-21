@@ -72,4 +72,7 @@
     <string name="fork_bt_reset_summary">REBOOT1 + BTEN=1, as the stock BT app does</string>
     <string name="fork_bt_reset_running">Resetting the BT module ...</string>
     <string name="fork_bt_reset_done">BT module reset, the phone reconnects in a moment</string>
+    <string name="fork_bt_row_disconnect">Disconnect</string>
+    <string name="fork_bt_disconnected">%1$s disconnected</string>
+    <string name="fork_bt_picker_last_used">Last used: %1$s</string>
 </resources>
