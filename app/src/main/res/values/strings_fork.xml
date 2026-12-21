@@ -66,4 +66,6 @@
     <string name="fork_bt_unpair_failed">%1$s is still paired (see log)</string>
     <string name="fork_bt_off_in_session_title">BT module off while AA runs (test)</string>
     <string name="fork_bt_off_in_session_summary">Calls go to the car\'s own Bluetooth (e.g. BMW CIC).</string>
+    <string name="fork_startup_skip_running_title">Start-up app: not if it already runs</string>
+    <string name="fork_startup_skip_running_summary">Checks first (root) so it is not opened a second time.</string>
 </resources>

@@ -35,6 +35,10 @@ object ForkBtModule {
     private const val KEY_LAST_MAC = "last_mac"
     private const val KEY_LAST_NAME = "last_name"
     private const val KEY_BT_OFF_IN_SESSION = "bt_off_in_session"
+    /** The module was switched off for a session and not back on yet (survives a power cut). */
+    private const val KEY_MODULE_LEFT_OFF = "module_left_off"
+    private const val KEY_MODULE_OFF_REBOOT = "module_off_used_reboot"
+    private const val KEY_RESTORE_MIGRATED = "restore_migrated_v8"
 
     const val DEVICE = "/dev/BT_serial"
     const val STOCK_BT_PACKAGE = "com.szchoiceway.btsuite"
@@ -42,6 +46,8 @@ object ForkBtModule {
     /** Delay between starting OHU's module listener and reconnecting the phone. */
     const val CONNECT_AFTER_POKE_MS = 4_000L
     private const val AUTO_RECONNECT_DELAY_MS = 12_000L
+    /** How long the phone gets to open Android Auto over a link it already has, before OHU cuts it. */
+    private const val LISTEN_BEFORE_CUT_MS = 25_000L
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -224,7 +230,7 @@ object ForkBtModule {
             if (phone.mac.equals(connectedMac, ignoreCase = true)) {
                 AppLog.i("ForkBtModule: ${phone.name} is already on the module; listening only")
                 withContext(Dispatchers.Main) { poke() }
-                if (waitFor(9_000L, isConnected)) {
+                if (waitFor(LISTEN_BEFORE_CUT_MS, isConnected)) {
                     AppLog.i("ForkBtModule: session came without a fresh link")
                     return@launch
                 }
@@ -306,12 +312,14 @@ object ForkBtModule {
         btOff = true
         btOffAt = System.currentTimeMillis()
         btOffUsedReboot = false
+        prefs(ctx).edit().putBoolean(KEY_MODULE_LEFT_OFF, true).putBoolean(KEY_MODULE_OFF_REBOOT, false).apply()
         talk(ctx, listOf("BTEN=0"), 2000L)
         val (_, raw) = talk(ctx, listOf("HFPSTAT"), 1200L)
         val hfp = parse(raw).third?.toIntOrNull() ?: 0
         if (hfp >= 3) {
             AppLog.i("ForkBtModule: BTEN=0 left the phone connected (HFPSTAT=$hfp), using REBOOT0 like single-BT units")
             btOffUsedReboot = true
+            prefs(ctx).edit().putBoolean(KEY_MODULE_OFF_REBOOT, true).apply()
             talk(ctx, listOf("REBOOT0"), 1500L)
         }
     }
@@ -326,22 +334,54 @@ object ForkBtModule {
         AppLog.i("ForkBtModule: session over, switching the module's Bluetooth back on")
         btOff = false
         talk(ctx, if (btOffUsedReboot) listOf("REBOOT1", "BTEN=1") else listOf("BTEN=1"), 1500L)
+        prefs(ctx).edit().putBoolean(KEY_MODULE_LEFT_OFF, false).apply()
+    }
+
+    /**
+     * The stock BT app does this when it opens the port (BTService: record set -> "BTEN=1" /
+     * "REBOOT1"): if the module was switched off for a session and the car went off before the
+     * session ended, the module stays off (REBOOT0 is kept by the module). Switch it back on.
+     * Builds before zxw-8 did not remember it: when the option is on, restore once.
+     */
+    private suspend fun restoreIfLeftOff(ctx: Context) {
+        val p = prefs(ctx)
+        val migrate = !p.getBoolean(KEY_RESTORE_MIGRATED, false) && btOffInSession(ctx)
+        p.edit().putBoolean(KEY_RESTORE_MIGRATED, true).apply()
+        if (!p.getBoolean(KEY_MODULE_LEFT_OFF, false) && !migrate) return
+        val reboot = p.getBoolean(KEY_MODULE_OFF_REBOOT, false) || migrate
+        AppLog.i("ForkBtModule: the module was left switched off by an earlier session${if (migrate) " (first start of this build)" else ""}; switching it back on")
+        talk(ctx, if (reboot) listOf("REBOOT1", "BTEN=1") else listOf("BTEN=1"), 1500L)
+        p.edit().putBoolean(KEY_MODULE_LEFT_OFF, false).putBoolean(KEY_MODULE_OFF_REBOOT, false).apply()
+        if (reboot) delay(4_000L) // the module restarts
     }
 
     fun onServiceStarted(context: Context, isConnected: () -> Boolean) {
-        if (!autoReconnect(context)) return
-        val mac = lastMac(context)
-        if (mac.isBlank()) {
-            AppLog.i("ForkBtModule: reconnect on start is on, but no phone was picked yet")
-            return
-        }
         val ctx = context.applicationContext
         scope.launch {
+            restoreIfLeftOff(ctx)
+            if (!autoReconnect(ctx)) return@launch
+            val mac = lastMac(ctx)
+            if (mac.isBlank()) {
+                AppLog.i("ForkBtModule: reconnect on start is on, but no phone was picked yet")
+                return@launch
+            }
             delay(AUTO_RECONNECT_DELAY_MS)
             if (isConnected()) {
                 AppLog.i("ForkBtModule: AA already runs, no reconnect on start")
                 return@launch
             }
+            // Log 2026-12-21: cutting a link the phone already had, on every start, and again
+            // 9 s later from the picker, left the phone no time to open AA. Phone already held:
+            // give it time first, cut only if nothing comes.
+            val held = readState(ctx).connectedMac
+            if (mac.equals(held, ignoreCase = true)) {
+                AppLog.i("ForkBtModule: reconnect on start: ${lastName(ctx)} is already on the module; waiting for it first")
+                if (waitFor(LISTEN_BEFORE_CUT_MS, isConnected)) {
+                    AppLog.i("ForkBtModule: session came without a fresh link")
+                    return@launch
+                }
+            }
+            if (isConnected()) return@launch
             AppLog.i("ForkBtModule: reconnect on start: ${lastName(ctx)} ($mac)")
             connect(ctx, Phone("", mac, lastName(ctx)))
         }

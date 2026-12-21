@@ -2534,6 +2534,19 @@ class SettingsFragment : Fragment() {
             }
         ))
 
+        // Fork: do not start the startup app a second time (own preference, applied immediately).
+        items.add(SettingItem.ToggleSettingEntry(
+            stableId = "forkStartupAppSkipRunning",
+            searchKeywords = "startup app mitstart blitzer doppelt läuft schon running twice",
+            nameResId = R.string.fork_startup_skip_running_title,
+            descriptionResId = R.string.fork_startup_skip_running_summary,
+            isChecked = com.andrerinas.openheadunit.fork.ForkStartupApp.skipIfRunning(requireContext()),
+            onCheckedChanged = { isChecked ->
+                com.andrerinas.openheadunit.fork.ForkStartupApp.setSkipIfRunning(requireContext(), isChecked)
+                updateSettingsList()
+            }
+        ))
+
         items.add(SettingItem.SettingEntry(
             stableId = "autoStartSettings",
             nameResId = R.string.auto_start_settings,

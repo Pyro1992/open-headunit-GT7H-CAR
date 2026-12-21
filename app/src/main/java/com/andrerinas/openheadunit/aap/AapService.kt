@@ -5045,6 +5045,9 @@ class AapService : Service() {
         serviceScope.launch(Dispatchers.IO) {
             delay(1500)
             if (!ZlinkBapAccPolicy.ignitionOn(this@AapService) || AccPowerState.isOff) return@launch
+            // Fork option: not again when it already runs (upstream's flag is lost with the process).
+            if (com.andrerinas.openheadunit.fork.ForkStartupApp.shouldSkip(this@AapService, target)) return@launch
+            com.andrerinas.openheadunit.fork.ForkStartupApp.launched(this@AapService)
             AppLog.i("AapService: Launching startup background app ($raw)")
             val launched = withContext(Dispatchers.Main) {
                 com.andrerinas.openheadunit.main.AppLauncher.launch(this@AapService, target)
