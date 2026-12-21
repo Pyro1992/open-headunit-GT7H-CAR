@@ -68,4 +68,8 @@
     <string name="fork_bt_off_in_session_summary">Calls go to the car\'s own Bluetooth (e.g. BMW CIC).</string>
     <string name="fork_startup_skip_running_title">Start-up app: not if it already runs</string>
     <string name="fork_startup_skip_running_summary">Checks first (root) so it is not opened a second time.</string>
+    <string name="fork_bt_reset_title">Reset BT module (test)</string>
+    <string name="fork_bt_reset_summary">REBOOT1 + BTEN=1, as the stock BT app does</string>
+    <string name="fork_bt_reset_running">Resetting the BT module ...</string>
+    <string name="fork_bt_reset_done">BT module reset, the phone reconnects in a moment</string>
 </resources>

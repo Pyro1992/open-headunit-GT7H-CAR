@@ -39,6 +39,7 @@ object ForkBtModule {
     private const val KEY_MODULE_LEFT_OFF = "module_left_off"
     private const val KEY_MODULE_OFF_REBOOT = "module_off_used_reboot"
     private const val KEY_RESTORE_MIGRATED = "restore_migrated_v8"
+    private const val KEY_RESTORE_ONCE_V9 = "restore_once_v9"
 
     const val DEVICE = "/dev/BT_serial"
     const val STOCK_BT_PACKAGE = "com.szchoiceway.btsuite"
@@ -345,14 +346,27 @@ object ForkBtModule {
      */
     private suspend fun restoreIfLeftOff(ctx: Context) {
         val p = prefs(ctx)
-        val migrate = !p.getBoolean(KEY_RESTORE_MIGRATED, false) && btOffInSession(ctx)
-        p.edit().putBoolean(KEY_RESTORE_MIGRATED, true).apply()
+        // v9: once for everyone, whatever the option says now (Kevin switched it off before the
+        // first restore could run, 2026-12-21)
+        val migrate = (!p.getBoolean(KEY_RESTORE_MIGRATED, false) && btOffInSession(ctx)) || !p.getBoolean(KEY_RESTORE_ONCE_V9, false)
+        p.edit().putBoolean(KEY_RESTORE_MIGRATED, true).putBoolean(KEY_RESTORE_ONCE_V9, true).apply()
         if (!p.getBoolean(KEY_MODULE_LEFT_OFF, false) && !migrate) return
         val reboot = p.getBoolean(KEY_MODULE_OFF_REBOOT, false) || migrate
         AppLog.i("ForkBtModule: the module was left switched off by an earlier session${if (migrate) " (first start of this build)" else ""}; switching it back on")
         talk(ctx, if (reboot) listOf("REBOOT1", "BTEN=1") else listOf("BTEN=1"), 1500L)
         p.edit().putBoolean(KEY_MODULE_LEFT_OFF, false).putBoolean(KEY_MODULE_OFF_REBOOT, false).apply()
         if (reboot) delay(4_000L) // the module restarts
+    }
+
+    /** Settings button: switch the module back on the way btsuite does after BT-off (REBOOT1 + BTEN=1). */
+    suspend fun resetModule(context: Context): String = withContext(Dispatchers.IO) {
+        val ctx = context.applicationContext
+        AppLog.i("ForkBtModule: reset by hand: REBOOT1 + BTEN=1")
+        val (_, out) = talk(ctx, listOf("REBOOT1", "BTEN=1"), 2000L)
+        prefs(ctx).edit().putBoolean(KEY_MODULE_LEFT_OFF, false).putBoolean(KEY_MODULE_OFF_REBOOT, false).apply()
+        delay(5_000L)
+        val (_, after) = talk(ctx, listOf("VER", "HFPSTAT"), 1500L)
+        "$out\n$after".trim()
     }
 
     fun onServiceStarted(context: Context, isConnected: () -> Boolean) {

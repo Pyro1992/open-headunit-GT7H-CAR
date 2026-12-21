@@ -66,4 +66,8 @@
     <string name="fork_bt_off_in_session_summary">Anrufe gehen dann ans Auto-Bluetooth (z. B. BMW CIC).</string>
     <string name="fork_startup_skip_running_title">Mitstart-App: nicht doppelt starten</string>
     <string name="fork_startup_skip_running_summary">Prüft vorher (Root), ob sie schon läuft.</string>
+    <string name="fork_bt_reset_title">BT-Modul zurücksetzen (Test)</string>
+    <string name="fork_bt_reset_summary">REBOOT1 + BTEN=1, wie die originale BT-App</string>
+    <string name="fork_bt_reset_running">BT-Modul wird zurückgesetzt ...</string>
+    <string name="fork_bt_reset_done">BT-Modul zurückgesetzt, das Handy verbindet sich gleich neu</string>
 </resources>

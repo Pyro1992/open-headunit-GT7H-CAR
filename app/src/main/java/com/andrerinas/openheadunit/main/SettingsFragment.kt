@@ -2828,6 +2828,20 @@ class SettingsFragment : Fragment() {
                 updateSettingsList()
             }
         ))
+        items.add(SettingItem.SettingEntry(
+            stableId = "forkBtResetModule",
+            searchKeywords = "bluetooth modul zuruecksetzen reset reboot einschalten module",
+            nameResId = R.string.fork_bt_reset_title,
+            value = getString(R.string.fork_bt_reset_summary),
+            onClick = {
+                val ctx = requireContext().applicationContext
+                android.widget.Toast.makeText(ctx, R.string.fork_bt_reset_running, android.widget.Toast.LENGTH_SHORT).show()
+                viewLifecycleOwner.lifecycleScope.launch {
+                    com.andrerinas.openheadunit.fork.ForkBtModule.resetModule(ctx)
+                    android.widget.Toast.makeText(ctx, R.string.fork_bt_reset_done, android.widget.Toast.LENGTH_LONG).show()
+                }
+            }
+        ))
         if (com.andrerinas.openheadunit.fork.ForkBtModule.stockBtInstalled(requireContext())) {
             items.add(SettingItem.SettingEntry(
                 stableId = "forkBtStockApp",
