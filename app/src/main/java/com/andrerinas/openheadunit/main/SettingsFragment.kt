@@ -2815,6 +2815,20 @@ class SettingsFragment : Fragment() {
             }
         ))
 
+        // Fork: tell the user when the phone is on the module but never starts Android Auto.
+        items.add(SettingItem.ToggleSettingEntry(
+            stableId = "forkSilentPhoneHint",
+            searchKeywords = "handy antwortet nicht hinweis bluetooth verbunden android auto startet nicht phone silent hint",
+            nameResId = R.string.fork_silent_phone_setting_title,
+            descriptionResId = R.string.fork_silent_phone_setting_summary,
+            isChecked = com.andrerinas.openheadunit.fork.ForkSilentPhone.enabled(requireContext()),
+            onCheckedChanged = { isChecked ->
+                com.andrerinas.openheadunit.fork.ForkSilentPhone.setEnabled(requireContext(), isChecked)
+                if (isChecked) com.andrerinas.openheadunit.fork.ForkWifi.askRootAsync(requireContext(), viewLifecycleOwner.lifecycleScope)
+                updateSettingsList()
+            }
+        ))
+
         // Fork (experimental): phone picker on the ZXW/KSW Bluetooth module (root).
         items.add(SettingItem.ToggleSettingEntry(
             stableId = "forkBtPicker",

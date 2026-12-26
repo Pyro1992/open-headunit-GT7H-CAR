@@ -8,6 +8,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
 
@@ -50,6 +52,7 @@ object ForkBtModule {
     /** How long the phone gets to open Android Auto over a link it already has, before OHU cuts it. */
     private const val LISTEN_BEFORE_CUT_MS = 25_000L
 
+    private val talkLock = Mutex()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -134,7 +137,8 @@ object ForkBtModule {
             "[ -e \$D ] || { echo 'NO_DEVICE' ; exit 3 ; } ; " +
             "cat \$D > \$F 2>/dev/null & P=\$! ; sleep 0.2 ; $sends ; sleep 0.3 ; kill \$P 2>/dev/null ; " +
             "{ tr '\\377' '|' < \$F 2>/dev/null || cat \$F ; } ; rm -f \$F"
-        val (code, out, route) = ForkWifi.exec(context, script)
+        // Two readers on the pty would take each other's replies.
+        val (code, out, route) = talkLock.withLock { ForkWifi.exec(context, script) }
         AppLog.i("ForkBtModule: [${cmds.joinToString(",")}] via $route code=$code -> ${out.replace('\n', ' ').take(600)}")
         return Pair(code == 0 && route == "root", out)
     }

@@ -77,4 +77,8 @@
     <string name="fork_bt_row_disconnect">Disconnect</string>
     <string name="fork_bt_disconnected">%1$s disconnected</string>
     <string name="fork_bt_picker_last_used">Last used: %1$s</string>
+    <string name="fork_silent_phone_setting_title">Hint when the phone does not start Android Auto</string>
+    <string name="fork_silent_phone_setting_summary">After 3 unanswered tries. Needs root and the BT app off.</string>
+    <string name="fork_silent_phone_title">Phone does not start Android Auto</string>
+    <string name="fork_silent_phone_text">%1$s is connected over Bluetooth but does not start Android Auto. Force stop Android Auto on the phone or restart the phone.</string>
 </resources>

@@ -75,4 +75,8 @@
     <string name="fork_bt_row_disconnect">Trennen</string>
     <string name="fork_bt_disconnected">%1$s getrennt</string>
     <string name="fork_bt_picker_last_used">Zuletzt: %1$s</string>
+    <string name="fork_silent_phone_setting_title">Hinweis, wenn das Handy Android Auto nicht startet</string>
+    <string name="fork_silent_phone_setting_summary">Nach 3 Versuchen ohne Antwort. Braucht Root, BT-App aus.</string>
+    <string name="fork_silent_phone_title">Handy startet Android Auto nicht</string>
+    <string name="fork_silent_phone_text">%1$s ist per Bluetooth verbunden, startet aber Android Auto nicht. Bitte Android Auto am Handy beenden oder das Handy neu starten.</string>
 </resources>

@@ -3430,8 +3430,9 @@ class NativeAaHandshakeManager(
         )
         val carrier = ZbtAaCarrier(
             // The module's arrival is this route's "phone answered", or the pill never moves past waking.
+            // Fork option (ForkSilentPhone): stay on waking until the phone really sent something.
             serve = { link ->
-                ConnectionStageTracker.report(ConnectionStage.PHONE_ANSWERED)
+                ConnectionStageTracker.report(com.andrerinas.openheadunit.fork.ForkSilentPhone.openingStage(context))
                 handleHandshake(link)
             },
             isRunning = { isRunning },
@@ -4307,6 +4308,9 @@ class NativeAaHandshakeManager(
                             }
                         }
                         val status = parseStatus(msg)
+                        if (link is com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.zbt.ZbtLink) {
+                            com.andrerinas.openheadunit.fork.ForkSilentPhone.phoneAnswered(context)
+                        }
                         feed(WppEvent.MessageReceived(msg.type, status), msg)
                         if (session.isTerminal()) return
                     }
@@ -4638,6 +4642,12 @@ class NativeAaHandshakeManager(
                 // would bury the log line saying how to fix it.
                 if (spokeToPhone && !abortedLocally && session.messagesReceived == 0 && !link.versionNegotiated) {
                     consecutiveHandshakeFailures++
+                    // Fork option: only a deadline counts, not a handshake we cancelled ourselves.
+                    if (session.stage == WppStage.FAILED &&
+                        link is com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.zbt.ZbtLink
+                    ) {
+                        com.andrerinas.openheadunit.fork.ForkSilentPhone.handshakeUnanswered(context) { commManager.isConnected }
+                    }
                     // The same fact, written down where the user can be told about it. Our bytes
                     // went out and the phone answered none of them, which is what a head unit
                     // whose Bluetooth accepts writes and airs nothing looks like from in here.
