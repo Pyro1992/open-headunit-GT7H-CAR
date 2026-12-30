@@ -2866,6 +2866,18 @@ class SettingsFragment : Fragment() {
                 updateSettingsList()
             }
         ))
+        items.add(SettingItem.ToggleSettingEntry(
+            stableId = "forkBtModuleOnly",
+            searchKeywords = "bluetooth aus trennen nur zlink modul obd adapter vgate android only module",
+            nameResId = R.string.fork_bt_module_only_title,
+            descriptionResId = R.string.fork_bt_module_only_summary,
+            isChecked = com.andrerinas.openheadunit.fork.ForkBtModule.moduleOnly(requireContext()),
+            onCheckedChanged = { isChecked ->
+                com.andrerinas.openheadunit.fork.ForkBtModule.setModuleOnly(requireContext(), isChecked)
+                if (isChecked) com.andrerinas.openheadunit.fork.ForkWifi.askRootAsync(requireContext(), viewLifecycleOwner.lifecycleScope)
+                updateSettingsList()
+            }
+        ))
         items.add(SettingItem.SettingEntry(
             stableId = "forkBtResetModule",
             searchKeywords = "bluetooth modul zuruecksetzen reset reboot einschalten module",

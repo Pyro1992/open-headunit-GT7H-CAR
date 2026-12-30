@@ -64,6 +64,8 @@
     <string name="fork_bt_unpair_failed">%1$s ist noch gekoppelt (siehe Log)</string>
     <string name="fork_bt_off_in_session_title">BT-Modul aus, solange AA läuft (Test)</string>
     <string name="fork_bt_off_in_session_summary">Anrufe gehen dann ans Auto-Bluetooth (z. B. BMW CIC).</string>
+    <string name="fork_bt_module_only_title">Nur das Zlink-Modul ausschalten</string>
+    <string name="fork_bt_module_only_summary">Während AA. Das normale Bluetooth bleibt an (z. B. OBD-Adapter).</string>
     <string name="fork_startup_skip_running_title">Mitstart-App: nicht doppelt starten</string>
     <string name="fork_startup_skip_running_summary">Prüft vorher (Root), ob sie schon läuft.</string>
     <string name="fork_startup_delay_title">Mitstart-App: Start nach OHU-Start</string>

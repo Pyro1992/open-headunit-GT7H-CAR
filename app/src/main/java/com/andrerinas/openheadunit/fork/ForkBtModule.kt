@@ -3,6 +3,7 @@ package com.andrerinas.openheadunit.fork
 import android.content.Context
 import android.content.pm.PackageManager
 import com.andrerinas.openheadunit.utils.AppLog
+import com.andrerinas.openheadunit.utils.BluetoothHelper
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -37,6 +38,7 @@ object ForkBtModule {
     private const val KEY_LAST_MAC = "last_mac"
     private const val KEY_LAST_NAME = "last_name"
     private const val KEY_BT_OFF_IN_SESSION = "bt_off_in_session"
+    private const val KEY_MODULE_ONLY = "module_only"
     /** The module was switched off for a session and not back on yet (survives a power cut). */
     private const val KEY_MODULE_LEFT_OFF = "module_left_off"
     private const val KEY_MODULE_OFF_REBOOT = "module_off_used_reboot"
@@ -75,6 +77,22 @@ object ForkBtModule {
     fun btOffInSession(context: Context): Boolean = prefs(context).getBoolean(KEY_BT_OFF_IN_SESSION, false)
     fun setBtOffInSession(context: Context, v: Boolean) =
         prefs(context).edit().putBoolean(KEY_BT_OFF_IN_SESSION, v).apply()
+
+    /**
+     * "Only the Zlink module": during a session the module goes off, the unit's own Android
+     * Bluetooth stays on (an OBD adapter hangs on it). Overrides the upstream switch
+     * "disableBtDuringProjection", which turns the Android radio off.
+     */
+    fun moduleOnly(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_MODULE_ONLY, false) && deviceExists()
+    fun setModuleOnly(context: Context, v: Boolean) =
+        prefs(context).edit().putBoolean(KEY_MODULE_ONLY, v).apply()
+
+    private fun androidBtOn(context: Context): Boolean? = try {
+        BluetoothHelper.getBluetoothAdapter(context)?.isEnabled
+    } catch (_: Exception) {
+        null
+    }
 
     fun lastMac(context: Context): String = prefs(context).getString(KEY_LAST_MAC, "") ?: ""
     fun lastName(context: Context): String = prefs(context).getString(KEY_LAST_NAME, "") ?: ""
@@ -312,7 +330,8 @@ object ForkBtModule {
     }
 
     private suspend fun sessionUp(ctx: Context) {
-        if (!btOffInSession(ctx) || btOff) return
+        val moduleOnly = moduleOnly(ctx)
+        if ((!btOffInSession(ctx) && !moduleOnly) || btOff) return
         if (btOffBroken) {
             AppLog.i("ForkBtModule: BT-off-in-session skipped: it ended the last session")
             return
@@ -322,15 +341,26 @@ object ForkBtModule {
         btOff = true
         btOffAt = System.currentTimeMillis()
         btOffUsedReboot = false
+        if (moduleOnly) AppLog.i("ForkBtModule: only the module; Android Bluetooth on=${androidBtOn(ctx)} before")
         prefs(ctx).edit().putBoolean(KEY_MODULE_LEFT_OFF, true).putBoolean(KEY_MODULE_OFF_REBOOT, false).apply()
         talk(ctx, listOf("BTEN=0"), 2000L)
-        val (_, raw) = talk(ctx, listOf("HFPSTAT"), 1200L)
-        val hfp = parse(raw).third?.toIntOrNull() ?: 0
+        var hfp = parse(talk(ctx, listOf("HFPSTAT"), 1200L).second).third?.toIntOrNull() ?: 0
+        if (moduleOnly && hfp >= 3) {
+            // Give the softer command time before the module restart below.
+            delay(3_000L)
+            hfp = parse(talk(ctx, listOf("HFPSTAT"), 1200L).second).third?.toIntOrNull() ?: 0
+        }
         if (hfp >= 3) {
             AppLog.i("ForkBtModule: BTEN=0 left the phone connected (HFPSTAT=$hfp), using REBOOT0 like single-BT units")
             btOffUsedReboot = true
             prefs(ctx).edit().putBoolean(KEY_MODULE_OFF_REBOOT, true).apply()
             talk(ctx, listOf("REBOOT0"), 1500L)
+        }
+        if (moduleOnly) {
+            delay(2_000L)
+            val on = androidBtOn(ctx)
+            AppLog.i("ForkBtModule: module off (HFPSTAT was $hfp), Android Bluetooth on=$on after")
+            if (on == false) BluetoothHelper.setBluetoothEnabled(ctx, true)
         }
     }
 

@@ -1320,7 +1320,8 @@ class CommManager(
             withLiveTransport(transport, ConnectionState.HandshakeComplete) {
                 _connectionState.value = ConnectionState.TransportStarted
             }
-            if (settings.disableBtDuringProjection) {
+            if (settings.disableBtDuringProjection &&
+                !com.andrerinas.openheadunit.fork.ForkBtModule.moduleOnly(context)) {
                 BluetoothHelper.setBluetoothEnabled(context, false)
             }
             if ((settings.pauseWifiScanSelfAdb ||
