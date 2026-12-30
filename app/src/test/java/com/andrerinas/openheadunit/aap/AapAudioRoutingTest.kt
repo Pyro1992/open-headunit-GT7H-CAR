@@ -66,10 +66,10 @@ class AapAudioRoutingTest {
                 session
             }
             doAnswer {
-                starts[it.getArgument(0)] = it.getArgument<Int>(1) to it.getArgument<AudioRoutingPolicy.CarUsage?>(15)
+                starts[it.getArgument(0)] = it.getArgument<Int>(1) to it.getArgument<AudioRoutingPolicy.CarUsage?>(16)
                 null
             }.whenever(decoder).start(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(),
-                any(), any(), eq(session), any(), anyOrNull())
+                any(), any(), eq(session), any(), any(), anyOrNull())
             audio = AapAudio(decoder, audioManager, settings)
         }
 

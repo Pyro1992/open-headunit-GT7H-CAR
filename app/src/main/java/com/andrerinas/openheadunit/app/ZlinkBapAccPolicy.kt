@@ -101,8 +101,13 @@ object ZlinkBapAccPolicy {
      * Whether the gate is in play at all: the user enabled it AND ZLinkToBAP is installed, so the
      * broadcasts this policy waits for can actually arrive.
      */
-    fun gateActive(context: Context): Boolean =
+    fun gateActive(context: Context): Boolean = try {
         com.andrerinas.openheadunit.App.provide(context).settings.gateOnZlinkBapAcc && isBapInstalled(context)
+    } catch (e: Exception) {
+        // Settings that cannot be read are "unknown", and unknown leaves the gate open.
+        AppLog.w("ZlinkBapAcc: could not read the gate setting: ${e.message}")
+        false
+    }
 
     /**
      * The one question every connection path asks: when the gate is active, is the ignition on?

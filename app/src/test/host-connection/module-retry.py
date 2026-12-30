@@ -154,6 +154,10 @@ body = '\n'.join(member(manager, declaration) for declaration in [
 code = code.replace('// MANAGER_METHODS', body)
 code = code.replace('// BUTTON_BRANCH', member('aap/AapService.kt',
     'ModuleRearmPolicy.Action.START_HANDSHAKE ->'))
+# The fork reports the opening stage through its own option; upstream's stage is the default.
+fork_stage = 'com.andrerinas.openheadunit.fork.ForkSilentPhone.openingStage(context)'
+assert fork_stage in code
+code = code.replace(fork_stage, 'ConnectionStage.PHONE_ANSWERED')
 (OUT / 'Fixture.kt').write_text(code)
 policy = (SRC / 'connection/wifi/modes/nativeaa/ModuleRearmPolicy.kt').read_text()
 (OUT / 'ModuleRearmPolicy.kt').write_text(policy.replace(
