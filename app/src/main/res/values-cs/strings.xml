@@ -105,6 +105,12 @@
     <string name="threshold_brightness_hint">Tmavý režim se aktivuje, když je jas obrazovky pod touto hodnotou. Android hlásí jas jako 0–255, ale skutečný rozsah se může lišit podle zařízení. Možná budete muset experimentovat, abyste našli správnou prahovou hodnotu pro vaše zařízení.</string>
     <string name="current_light_reading">Aktuální osvětlení: %d lx</string>
     <string name="enable_fine_lux_control">Jemné ovládání (0–100 Lux)</string>
+    <string name="light_sensor_hysteresis_title">Hystereze</string>
+    <string name="light_sensor_hysteresis_help">Rezerva nad prahem před návratem do denního režimu (zabraňuje blikání)</string>
+    <string name="light_sensor_hysteresis_hint">Dodatečná světelná rezerva potřebná pro návrat do denního režimu. Vyšší hodnoty omezují blikání při proměnlivém počasí.</string>
+    <string name="light_sensor_delay_title">Zpoždění přepnutí</string>
+    <string name="light_sensor_delay_help">Jak dlouho musí světlo zůstat za prahem před přepnutím</string>
+    <string name="light_sensor_delay_hint">Čekací doba v sekundách před přepnutím mezi denním a nočním režimem.</string>
     <string name="car_signal_calibration_info_format">Aktuální car_mode: %1$d. Mapování: %2$s.</string>
     <string name="car_signal_mapping_default">0 = Den, nenulová hodnota = Noc</string>
     <string name="car_signal_mapping_inverted">0 = Noc, nenulová hodnota = Den</string>
@@ -673,7 +679,11 @@
     <string name="performance_overlay_no_lines">Žádné řádky</string>
     <string name="show_performance_overlay">Zobrazit výkonnostní překryv</string>
     <string name="overlay_position">Umístění výkonnostního překryvu</string>
-    <string name="overlay_position_help">Umístí rámeček s hodnotami do levého nebo pravého horního rohu obrazu. Přesuňte jej, pokud tento roh zakrývá lišta na obrazovce této jednotky.</string>
+    <string name="overlay_position_help">Umístí rámeček s hodnotami na obraz: vlevo nahoře, vpravo nahoře nebo na místo, které zvolíte možností Vlastní. Přesuňte jej, pokud ho zakrývá lišta na obrazovce této jednotky. Rámeček můžete přetáhnout v náhledu.</string>
+    <string name="overlay_position_custom">Vlastní</string>
+    <string name="overlay_position_custom_value">Vlastní (X %1$d %%, Y %2$d %%)</string>
+    <string name="overlay_position_x">Vodorovná pozice</string>
+    <string name="overlay_position_y">Svislá pozice</string>
     <string name="show_performance_overlay_description">Zobrazí snímkovou frekvenci, zatížení procesoru, teplotu a stáří snímku přes projekci.</string>
     <string name="show_performance_overlay_help">Zobrazí nad obrazem Android Auto malý rámeček s živými hodnotami, například snímkovou frekvencí, zatížením procesoru a teplotou. Použijte jej k nalezení příčiny, proč je obraz pomalý. Hodnoty vyberte v řádcích níže. Rámeček se zobrazí jen na této jednotce, ne v telefonu.</string>
     <string name="overlay_permission_required">Automatické spuštění vyžaduje oprávnění „Zobrazení přes ostatní aplikace“</string>
@@ -914,6 +924,11 @@
     <string name="carplay_native_import_corrupt">Soubor je poškozený nebo useknutý</string>
     <string name="carplay_native_import_wrong_format">Soubory musí obsahovat certifikát PKCS#7 a nešifrovaný klíč PKCS#8 typu P-256 nebo RSA ve formátu DER nebo PEM</string>
     <string name="carplay_native_import_no_picker">Autorádio nemá výběr souborů</string>
+    <string name="carplay_native_import_local_title">Vybrat certifikát a klíč</string>
+    <string name="carplay_native_import_local_confirm">Importovat</string>
+    <string name="carplay_native_import_local_none_selected">Vyberte alespoň jeden soubor</string>
+    <string name="carplay_native_import_other_picker">Jiná aplikace souborů</string>
+    <string name="carplay_native_import_local_empty">Ve složce Stažené, Dokumenty ani ve složce aplikace nebyly nalezeny žádné soubory certifikátu či klíče (.pem, .crt, .cer, .key, .der, .p7b, .pk8).\n\nZkopírujte soubory do:\n%1$s\n\na zkuste to znovu.</string>
 
     <!-- Brightness, quick settings, key back, backup, wireless helper QR -->
     <string name="current_brightness_reading">Aktuální jas: %d / 255</string>
@@ -1048,7 +1063,7 @@
     <string name="settings_search_clear">Vymazat hledání</string>
     <string name="settings_search_no_results">Žádné nastavení neodpovídá „%1$s“.</string>
     <string name="connection_mode">Režim připojení</string>
-    <string name="connection_mode_help">Určuje, jak se tato jednotka připojuje k telefonu: USB, Wi-Fi, Samostatný režim nebo jejich kombinace. Domovská obrazovka a nastavení zobrazují jen možnosti pro vybrané způsoby. Pokud není vybráno Wi-Fi, aplikace na pozadí nespouští bezdrátové připojení.</string>
+    <string name="connection_mode_help">Určuje, jak se tato jednotka připojuje k telefonu: USB, Wi-Fi, Samostatný režim nebo jejich kombinace. Domovská obrazovka a nastavení zobrazují jen možnosti pro vybrané způsoby. Pokud není vybráno Wi-Fi, aplikace na pozadí nespouští bezdrátové připojení. Pokud není vybráno USB, aplikace automaticky nepřipojí telefon zapojený do portu. Bezdrátový adaptér na portu USB vyžaduje vybrané USB.</string>
     <string name="connection_kind_usb_cable">USB kabel (přímé připojení)</string>
     <string name="connection_kind_usb_wireless_adapter">Bezdrátový USB adaptér</string>
     <string name="connection_kind_wifi">Wi-Fi</string>
@@ -1141,6 +1156,9 @@
     <string name="dpi_row_auto_format">Automaticky: %1$d (%2$dx%3$d dp)</string>
     <string name="dpi_row_clamped_format">%1$d, odesláno jako %2$d (%3$dx%4$d dp)</string>
     <string name="dpi_clamped_note">Android Auto vyžaduje plochu alespoň 748x450 dp, proto se místo %1$d DPI odešle %2$d.</string>
+    <string name="dpi_clamped_note_portrait">Na výšku Google Maps v Android Auto ignoruje dotyky na ploše užší než 730 dp, proto se místo %1$d DPI odešle %2$d.</string>
+    <string name="dpi_portrait_override_note">Odesláno jako %1$d DPI. Na výšku nad %2$d DPI Mapy Google v Android Auto nereagují na dotyk a karta médií pod mapou zmizí.</string>
+    <string name="dpi_layout_above_cap">Nad limitem dotyku</string>
     <string name="dpi_floor_override_note">Odešle se %1$d DPI, jak je vybráno. Nad %2$d DPI je plocha menší než 748x450 dp, které Android Auto vyžaduje, a může se zobrazit zjednodušené rozvržení.</string>
     <string name="onb_conn_usb_label">USB (nebo adaptér)</string>
     <string name="onb_connection_self_detail">Samostatný režim spouští Android Auto v tomto zařízení bez připojení telefonu.</string>
@@ -1368,6 +1386,7 @@
     <string name="hotspot_band_5ghz">Pouze 5 GHz</string>
     <string name="hotspot_band_24ghz">Pouze 2,4 GHz</string>
     <string name="hotspot_band_hint">Automaticky požaduje 5 GHz a v případě potřeby přejde na 2,4 GHz. Pásmo 2,4 GHz je spolehlivé do 720p, 5 GHz proto volte jen pro vyšší rozlišení.</string>
+    <string name="hotspot_band_source_hint">Volba Jen 5 GHz používá vlastní hotspot autorádia, protože Android nedovolí aplikaci vybrat pásmo hotspotu, který sama spustí. Nastavte tento hotspot v nastavení autorádia na 5 GHz a níže zadejte jeho název a heslo.</string>
     <string name="wifi_direct_band">Pásmo Wi-Fi Direct</string>
     <string name="wifi_direct_band_auto">Automaticky</string>
     <string name="wifi_direct_band_5ghz">Pouze 5 GHz</string>
@@ -1385,7 +1404,8 @@
     <string name="connection_issue_banner_local_hotspot">Toto autorádio nemohlo spustit vlastní hotspot, takže telefon neměl k čemu se připojit. Klepnutím zapnete možnost „Použít systémový hotspot“.</string>
     <string name="use_system_hotspot">Použít systémový hotspot</string>
     <string name="use_system_hotspot_summary">Vypnuto: aplikace spustí vlastní hotspot a nepotřebuje žádné nastavení.</string>
-    <string name="use_system_hotspot_help">Vypnuto: v Androidu 8 a novějším aplikace spustí vlastní místní hotspot a nic se nemusí nastavovat. Řádky názvu, hesla, rozhraní, pásma a kanálu pak nic nedělají, proto jsou skryté. Vaše hodnoty zůstanou uložené. Zapnuto: aplikace používá hotspot autorádia jako dřív a název, heslo a rozhraní můžete nastavit ručně.</string>
+    <string name="use_system_hotspot_help">Vypnuto: v Androidu 8 a novějším aplikace spustí vlastní místní hotspot a nic se nemusí nastavovat. Řádky názvu, hesla, rozhraní a kanálu pak nic nedělají, proto jsou skryté. Vaše hodnoty zůstanou uložené. Zapnuto: aplikace používá hotspot autorádia jako dřív a název, heslo a rozhraní můžete nastavit ručně.</string>
+    <string name="connection_issue_banner_wifi_direct_restarts_unit">Android na této jednotce se restartoval, zatímco byl váš telefon v její síti Wi-Fi Direct. Klepnutím použijte její hotspot.</string>
     <string name="connection_issue_banner_wifi_direct_refused">Tato jednotka nemohla vytvořit síť Wi-Fi Direct pro váš telefon. Zkuste ji odpojit od jiné sítě Wi-Fi, nebo klepnutím použijte její hotspot.</string>
     <string name="connection_issue_banner_wifi_direct_cycled">Jiná aplikace stále vypíná Wi-Fi Direct, obvykle jde o předinstalovanou aplikaci pro zrcadlení jako ZLink nebo CarLife. Zakažte ji, nebo klepnutím použijte hotspot.</string>
     <string name="connection_issue_banner_hotspot_config">Tato jednotka neposkytne aplikaci název a heslo hotspotu. Klepnutím je zadejte ručně.</string>
@@ -1466,6 +1486,13 @@
     <string name="audio_stream_settings">Zvukové streamy</string>
     <string name="audio_stream_settings_description">Vyberte systémový stream, na kterém hraje každý kanál Android Auto.</string>
     <string name="audio_stream_settings_info">Android Auto posílá zvuk třemi kanály: Média, Navigace a Systémové zvuky. Každý se do autorádia dostane určitým systémovým streamem a zvolený stream určuje, kterým tlačítkem hlasitosti se řídí a u řady autorádií i to, zda se pro něj vůbec zapne zesilovač. Tlačítkem reproduktoru si před uložením přehrajte na streamu zkušební tón.</string>
+    <string name="audio_routing">Směrování zvuku</string>
+    <string name="audio_routing_summary">Jak je zvuk z Android Auto a CarPlay označen pro systém.</string>
+    <string name="audio_routing_auto">Automaticky</string>
+    <string name="audio_routing_streams">Streamy Androidu</string>
+    <string name="audio_routing_car">Využití zvuku v autě (Android Automotive)</string>
+    <string name="audio_routing_help">Automaticky: Využití zvuku v autě v autě s Android Automotive, streamy Androidu na jakémkoli jiném autorádiu.\n\nStreamy Androidu: Každý kanál hraje jako dosud na streamu zvoleném níže. Zvolte, pokud s využitím zvuku v autě chybí zvuk.\n\nVyužití zvuku v autě: Označuje zvuk stejně jako vestavěné aplikace auta, takže pokyny používají hlasitost navigace a hudbu ztiší, místo aby ji pozastavily. Zvolte, pokud vaše autorádio směruje zvuk takto, ale není rozpoznáno.</string>
+    <string name="audio_routing_car_hint">Využití zvuku v autě je aktivní, takže volby streamů níže neplatí.</string>
     <string name="audio_channel_media">Média</string>
     <string name="audio_channel_media_description">Přehrávání aplikací: hudba, podcasty, rádio a audioknihy. Jediný kanál posílaný stereo (48 kHz).</string>
     <string name="audio_channel_media_summary">Přehrávání z aplikací: hudba, podcasty, rádio, audioknihy. Stereo, 48 kHz.</string>
@@ -1516,9 +1543,9 @@
     <string name="native_driver_selection_mode_off">Vypnuto</string>
     <string name="native_driver_selection_mode_auto">Automaticky</string>
     <string name="native_driver_selection_mode_always">Vždy se ptát</string>
-    <string name="native_driver_selection_help">Určuje, kdy se aplikace zeptá, který telefon použít. Vypnuto: nikdy se nezeptá a tlačítko WiFi připojí nejpravděpodobnější telefon. Automaticky: zeptá se, jen když je spárováno více telefonů. Pokud je přes Bluetooth připojen jeden telefon nebo je znám jediný telefon, použije ten. Vždy se ptát: zeptá se při každém spuštění, když je spárováno více telefonů. Dokud je seznam otevřený, žádný telefon se nepřipojí, dokud nějaký nevyberete nebo neskončí odpočet. Jsou-li připojeny dva telefony, nejpravděpodobnější je ten výše v seznamu telefonů.</string>
+    <string name="native_driver_selection_help">Určuje, kdy se aplikace zeptá, který telefon použít. Vypnuto: nikdy se nezeptá a tlačítko WiFi připojí nejpravděpodobnější telefon. Automaticky: zeptá se, jen když je spárováno více telefonů. Pokud je přes Bluetooth připojen jeden telefon nebo je znám jediný telefon, použije ten. Vždy se ptát: zeptá se při každém spuštění, i když je spárován jen jeden telefon, a čeká na vaši volbu bez odpočtu. Žádný telefon se nepřipojí, dokud jej nevyberete. Jsou-li připojeny dva telefony, nejpravděpodobnější je ten výše v seznamu telefonů.</string>
     <string name="native_driver_selection_timeout">Odpočet automatického připojení</string>
-    <string name="native_driver_selection_timeout_help">Když se otevře seznam řidičů, odpočítává a poté se připojí k nejpravděpodobnějšímu telefonu. Zde nastavíte odpočet, od 3 do 30 sekund. Klepnutím na telefon před koncem ho vyberete sami.</string>
+    <string name="native_driver_selection_timeout_help">V režimu Automaticky, když se otevře seznam řidičů, odpočítává a poté se připojí k nejpravděpodobnějšímu telefonu. Zde nastavíte odpočet, od 3 do 30 sekund. Klepnutím na telefon před koncem ho vyberete sami. Režim Vždy se ptát odpočet nemá.</string>
     <string name="switch_driver">Přepnout telefon</string>
     <string name="driver_device_connected">Ve vozidle / Připojeno</string>
     <string name="driver_device_paired">Spárováno</string>
@@ -1630,6 +1657,7 @@
     <string name="aa_exit_action_oem_launcher">Návrat do OEM spouštěče (minimalizovat)</string>
     <string name="aa_exit_action_app_home">Zpět na úvod aplikace</string>
     <string name="aa_exit_action_disconnect">Odpojit relaci</string>
+    <string name="aa_exit_action_dialog">Zobrazit dialog ukončení</string>
     <string name="logs_copied_to_clipboard">Protokoly byly zkopírovány do schránky. Pokud byl protokol větší než ~250 KB, zkopíroval se jen začátek a konec kvůli limitu schránky Androidu. Celý protokol je uložen v:\n%s</string>
     <string name="logs_copy_to_clipboard_failed">Kopírování protokolů do schránky se nezdařilo</string>
     <string name="connecting_driver">Spouštění Android Auto s %s</string>
@@ -2079,4 +2107,14 @@
     <string name="home_action_connect_carplay_usb">Zkontrolovat USB připojení</string>
     <string name="carplay_connecting">Připojování k Apple CarPlay…</string>
     <string name="exit_dialog_title_carplay">Ukončit Apple CarPlay?</string>
+    <string name="mic_preferred_device">Zařízení mikrofonu</string>
+    <string name="mic_preferred_device_help">Vyberte konkrétní vstup mikrofonu (např. Bluetooth headset, USB mikrofon nebo vestavěný mikrofon). Pokud vybrané zařízení není připojeno, Open Headunit se automaticky přepne na výchozí mikrofon systému.</string>
+    <string name="mic_device_auto">Automaticky (výchozí systému)</string>
+    <string name="mic_device_not_connected">%1$s (nepřipojeno — používá se výchozí)</string>
+    <string name="mic_device_type_bt_sco">Bluetooth</string>
+    <string name="mic_device_type_bt_le">Bluetooth LE</string>
+    <string name="mic_device_type_usb">USB</string>
+    <string name="mic_device_type_wired">Drátová sluchátka</string>
+    <string name="mic_device_type_builtin">Vestavěný</string>
+    <string name="native_aa_wake_stuck_hint">Telefon se nemůže připojit a tato verze Androidu aplikaci nedovolí sama restartovat Bluetooth. Pro probuzení telefonu vypněte a znovu zapněte Bluetooth v telefonu, nebo restartujte Open Headunit.</string>
 </resources>

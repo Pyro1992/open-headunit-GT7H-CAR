@@ -57,6 +57,8 @@ sealed class SettingItem {
         /** The text the (?) opens. */
         @StringRes val helpResId: Int? = null,
         val searchKeywords: String? = null,
+        /** False greys the row out and ignores its picker and test button, as on [SettingEntry]. */
+        val isEnabled: Boolean = true,
         val onClick: (settingId: String) -> Unit,
         val onTest: () -> Unit
     ) : SettingItem()
@@ -88,6 +90,7 @@ sealed class SettingItem {
         /** The text the (?) opens. */
         @StringRes val helpResId: Int? = null,
         val valueFormatter: ((Float) -> String)? = null,
+        val isEnabled: Boolean = true,
         val onValueChanged: (Float) -> Unit
     ) : SettingItem()
 
@@ -133,6 +136,13 @@ sealed class SettingItem {
         @StringRes val actionResId: Int,
         val onAction: () -> Unit
     ) : SettingItem()
+}
+
+/** Slider positions and values. Multiply before the divide, or 53 of 100 reads 52.99999. */
+object SliderScale {
+    fun value(progress: Int, steps: Int, from: Float, to: Float): Float = from + progress * (to - from) / steps
+
+    fun progress(value: Float, steps: Int, from: Float, to: Float): Int = ((value - from) * steps / (to - from)).toInt()
 }
 
 class SettingsAdapter : ListAdapter<SettingItem, RecyclerView.ViewHolder>(SettingsDiffCallback()) {
@@ -340,8 +350,11 @@ class SettingsAdapter : ListAdapter<SettingItem, RecyclerView.ViewHolder>(Settin
             } else {
                 settingDescription.visibility = View.GONE
             }
-            itemView.setOnClickListener { setting.onClick(setting.stableId) }
-            testButton.setOnClickListener { setting.onTest() }
+            itemView.alpha = if (setting.isEnabled) 1.0f else 0.5f
+            itemView.isClickable = setting.isEnabled
+            testButton.isEnabled = setting.isEnabled
+            itemView.setOnClickListener { if (setting.isEnabled) setting.onClick(setting.stableId) }
+            testButton.setOnClickListener { if (setting.isEnabled) setting.onTest() }
         }
     }
 
@@ -454,13 +467,14 @@ class SettingsAdapter : ListAdapter<SettingItem, RecyclerView.ViewHolder>(Settin
             val steps = if (range > 0) 100 else 1
 
             settingSlider.max = steps
-            val progress = (((setting.sliderValue - setting.valueFrom) / range) * steps).toInt()
-            settingSlider.progress = progress
+            settingSlider.progress = SliderScale.progress(setting.sliderValue, steps, setting.valueFrom, setting.valueTo)
+            settingSlider.isEnabled = setting.isEnabled
+            itemView.alpha = if (setting.isEnabled) 1.0f else 0.5f
 
             settingSlider.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
                     if (fromUser) {
-                        val newValue = setting.valueFrom + (progress.toFloat() / steps) * range
+                        val newValue = SliderScale.value(progress, steps, setting.valueFrom, setting.valueTo)
                         val intVal = newValue.toInt()
                         val suffix = when {
                             setting.value.endsWith("%") -> "%"
@@ -554,7 +568,7 @@ class SettingsAdapter : ListAdapter<SettingItem, RecyclerView.ViewHolder>(Settin
                     oldItem.nameResId == newItem.nameResId && oldItem.descriptionResId == newItem.descriptionResId && oldItem.isChecked == newItem.isChecked && oldItem.isEnabled == newItem.isEnabled && oldItem.nameOverride == newItem.nameOverride && oldItem.descriptionOverride == newItem.descriptionOverride && oldItem.helpResId == newItem.helpResId
                 oldItem is SettingItem.SliderSettingEntry && newItem is SettingItem.SliderSettingEntry ->
                     oldItem.nameResId == newItem.nameResId && oldItem.value == newItem.value && oldItem.sliderValue == newItem.sliderValue &&
-                        oldItem.helpResId == newItem.helpResId
+                        oldItem.helpResId == newItem.helpResId && oldItem.isEnabled == newItem.isEnabled
                 oldItem is SettingItem.CategoryHeader && newItem is SettingItem.CategoryHeader ->
                     oldItem.titleResId == newItem.titleResId
                 oldItem is SettingItem.SubHeader && newItem is SettingItem.SubHeader ->
@@ -565,7 +579,8 @@ class SettingsAdapter : ListAdapter<SettingItem, RecyclerView.ViewHolder>(Settin
                     oldItem.textResId == newItem.textResId && oldItem.isEnabled == newItem.isEnabled
                 oldItem is SettingItem.StreamSettingEntry && newItem is SettingItem.StreamSettingEntry ->
                     oldItem.nameResId == newItem.nameResId && oldItem.value == newItem.value &&
-                        oldItem.descriptionResId == newItem.descriptionResId && oldItem.helpResId == newItem.helpResId
+                        oldItem.descriptionResId == newItem.descriptionResId && oldItem.helpResId == newItem.helpResId &&
+                        oldItem.isEnabled == newItem.isEnabled
                 oldItem is SettingItem.SegmentedButtonSettingEntry && newItem is SettingItem.SegmentedButtonSettingEntry ->
                     oldItem.nameResId == newItem.nameResId && oldItem.options == newItem.options && oldItem.selectedIndex == newItem.selectedIndex &&
                         oldItem.helpResId == newItem.helpResId

@@ -278,4 +278,106 @@ class PlaybackFocusPolicyTest {
         // AudioDecoder.mayDrain answers true for a missing track.
         assertEquals(50L, PlaybackFocusPolicy.drainPollDelayMs(leased(3)) { _, _ -> true })
     }
+
+    // --- permanent external focus loss forwarding ---
+
+    private fun notifyLoss(
+        focusChange: Int = -1,
+        staticAudioFocus: Boolean = false,
+        audioSinkEnabled: Boolean = true,
+        isLoopbackSession: Boolean = false,
+        heldFocus: Boolean = true
+    ) = PlaybackFocusPolicy.shouldNotifyFocusLoss(
+        focusChange = focusChange,
+        staticAudioFocus = staticAudioFocus,
+        audioSinkEnabled = audioSinkEnabled,
+        isLoopbackSession = isLoopbackSession,
+        heldFocus = heldFocus
+    )
+
+    @Test
+    fun `permanent focus loss while holding dynamic focus notifies the phone`() {
+        assertTrue(notifyLoss(focusChange = -1, heldFocus = true))
+    }
+
+    @Test
+    fun `transient focus losses and gain callbacks never notify the phone`() {
+        for (change in listOf(-2, -3, 0, 1)) {
+            assertFalse("change=$change", notifyLoss(focusChange = change))
+        }
+    }
+
+    @Test
+    fun `static mode, disabled sink, self mode, and unheld focus never notify the phone`() {
+        assertFalse(notifyLoss(staticAudioFocus = true))
+        assertFalse(notifyLoss(audioSinkEnabled = false))
+        assertFalse(notifyLoss(isLoopbackSession = true))
+        assertFalse(notifyLoss(heldFocus = false))
+    }
+
+    // --- transient suspension and packet drop gating ---
+
+    @Test
+    fun `transient loss suspends only dynamic held focus not caused by our own protocol request`() {
+        assertTrue(
+            PlaybackFocusPolicy.shouldSuspendForTransientLoss(
+                staticAudioFocus = false,
+                holdingPlaybackFocus = true,
+                causedByOwnProtocolRequest = false,
+            )
+        )
+        assertFalse(
+            PlaybackFocusPolicy.shouldSuspendForTransientLoss(
+                staticAudioFocus = true,
+                holdingPlaybackFocus = true,
+                causedByOwnProtocolRequest = false,
+            )
+        )
+        assertFalse(
+            PlaybackFocusPolicy.shouldSuspendForTransientLoss(
+                staticAudioFocus = false,
+                holdingPlaybackFocus = false,
+                causedByOwnProtocolRequest = false,
+            )
+        )
+        assertFalse(
+            PlaybackFocusPolicy.shouldSuspendForTransientLoss(
+                staticAudioFocus = false,
+                holdingPlaybackFocus = true,
+                causedByOwnProtocolRequest = true,
+            )
+        )
+    }
+
+    @Test
+    fun `only dynamic media packets are dropped while transiently suspended`() {
+        assertTrue(
+            PlaybackFocusPolicy.shouldDropPacketWhileSuspended(
+                isMediaChannel = true,
+                staticAudioFocus = false,
+                transientlySuspended = true,
+            )
+        )
+        assertFalse(
+            PlaybackFocusPolicy.shouldDropPacketWhileSuspended(
+                isMediaChannel = false,
+                staticAudioFocus = false,
+                transientlySuspended = true,
+            )
+        )
+        assertFalse(
+            PlaybackFocusPolicy.shouldDropPacketWhileSuspended(
+                isMediaChannel = true,
+                staticAudioFocus = true,
+                transientlySuspended = true,
+            )
+        )
+        assertFalse(
+            PlaybackFocusPolicy.shouldDropPacketWhileSuspended(
+                isMediaChannel = true,
+                staticAudioFocus = false,
+                transientlySuspended = false,
+            )
+        )
+    }
 }

@@ -417,6 +417,16 @@ class SettingsFragment : Fragment() {
         if (uris.isNotEmpty()) importCarPlayIdentity(uris)
     }
 
+    private val identityGetContentLauncher = registerForActivityResult(OpenAnyFiles(forceGetContent = true)) { uris ->
+        if (uris.isNotEmpty()) importCarPlayIdentity(uris)
+    }
+
+    private val identityStoragePermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { _ ->
+        openLocalCarPlayIdentityPicker()
+    }
+
     private var mfiVerdict: MfiChipLocationPolicy.Verdict? = null
     private var carPlayIdentityValid = false
     private var carPlayNativeChecked = false
@@ -1462,7 +1472,7 @@ class SettingsFragment : Fragment() {
                 // belongs here. It used to render only on mode 1 and mode 2 strategy 4, which left
                 // the setting governing this route unreachable from the screen that selects it.
                 if ("autoEnableHotspot" !in hiddenRows) addHotspotToggle(items)
-                if ("hotspotBand" !in hiddenRows) addHotspotBandSetting(items)
+                addHotspotBandSetting(items, picksSource = Build.VERSION.SDK_INT >= LocalHotspotPolicy.MIN_SDK)
                 if ("fiveGhzChannel" !in hiddenRows && pendingHotspotBandPreference() != HotspotBandPreference.FORCE_2_4GHZ) {
                     addFiveGhzChannelSetting(items)
                 }
@@ -2308,6 +2318,7 @@ class SettingsFragment : Fragment() {
             nameResId = R.string.audio_stream_settings,
             value = getString(R.string.audio_stream_settings_description),
             searchKeywords = kw(
+                R.string.audio_routing,
                 R.string.separate_audio_streams,
                 R.string.audio_channel_media,
                 R.string.audio_channel_guidance,
@@ -2753,7 +2764,8 @@ class SettingsFragment : Fragment() {
             val exitActions = arrayOf(
                 getString(R.string.aa_exit_action_oem_launcher),
                 getString(R.string.aa_exit_action_app_home),
-                getString(R.string.aa_exit_action_disconnect)
+                getString(R.string.aa_exit_action_disconnect),
+                getString(R.string.aa_exit_action_dialog)
             )
             val currentExitActionIdx = (pendingAaExitAction ?: settings.rawAaExitAction).value
             items.add(SettingItem.SettingEntry(
@@ -2798,19 +2810,6 @@ class SettingsFragment : Fragment() {
             isChecked = com.andrerinas.openheadunit.fork.ForkExit.killProcess(requireContext()),
             onCheckedChanged = { isChecked ->
                 com.andrerinas.openheadunit.fork.ForkExit.setKillProcess(requireContext(), isChecked)
-                updateSettingsList()
-            }
-        ))
-
-        // Fork: keep watching the ZXW/Zlink module after a session (own preference).
-        items.add(SettingItem.ToggleSettingEntry(
-            stableId = "forkZbtKeepWatching",
-            searchKeywords = "zlink zxw zbt bluetooth modul module reconnect neu verbinden bt app autostart",
-            nameResId = R.string.fork_zbt_keep_watching_title,
-            descriptionResId = R.string.fork_zbt_keep_watching_summary,
-            isChecked = com.andrerinas.openheadunit.fork.ForkZbt.keepWatching(requireContext()),
-            onCheckedChanged = { isChecked ->
-                com.andrerinas.openheadunit.fork.ForkZbt.setKeepWatching(requireContext(), isChecked)
                 updateSettingsList()
             }
         ))
@@ -3511,7 +3510,11 @@ class SettingsFragment : Fragment() {
                 overlayLabels,
                 getString(R.string.appearance_off),
                 getString(R.string.performance_overlay_no_lines),
-                getString(if (settings.overlayPosition == Settings.OverlayPosition.RIGHT) R.string.margin_right else R.string.margin_left).lowercase(),
+                getString(when (settings.overlayPosition) {
+                    Settings.OverlayPosition.LEFT -> R.string.margin_left
+                    Settings.OverlayPosition.RIGHT -> R.string.margin_right
+                    Settings.OverlayPosition.CUSTOM -> R.string.overlay_position_custom
+                }).lowercase(),
                 settings.overlayOrder
             ),
             searchKeywords = kw(
@@ -4152,8 +4155,11 @@ class SettingsFragment : Fragment() {
         val preset = com.andrerinas.openheadunit.utils.OnboardingDisplayPolicy.initialPreset(
             settings.displaySizePreset, com.andrerinas.openheadunit.utils.SystemOptimizer.DisplaySizePreset.SMALL_7_8
         )
-        val portrait = com.andrerinas.openheadunit.utils.AnnouncedDensityPolicy.projectsPortrait(
-            pendingScreenOrientation ?: settings.screenOrientation
+        val portrait = com.andrerinas.openheadunit.utils.AnnouncedDensityPolicy.previewPortrait(
+            pendingScreenOrientation ?: settings.screenOrientation, android.os.Build.VERSION.SDK_INT,
+            resources.configuration.smallestScreenWidthDp,
+            com.andrerinas.openheadunit.utils.HeadUnitScreenConfig.isSplitOrFreeform(requireActivity()),
+            resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_PORTRAIT,
         )
         val (ow, oh) = com.andrerinas.openheadunit.utils.AnnouncedDensityPolicy.orientPanel(pw, ph, portrait)
         val fit = pendingVideoFitMode ?: settings.videoFitMode
@@ -4162,7 +4168,8 @@ class SettingsFragment : Fragment() {
             fit, ow, oh, res.width, res.height, pendingPixelAspectRatioE4 ?: settings.pixelAspectRatioE4
         )
         val d = com.andrerinas.openheadunit.utils.AnnouncedDensityPolicy.decide(
-            stored, preset, vw, vh, par, settings.dpiFloorOverride, ow, oh, settings.dpiAutoLayoutPane
+            stored, preset, vw, vh, par, settings.dpiFloorOverride, ow, oh, settings.dpiAutoLayoutPane,
+            portraitOverride = settings.dpiPortraitOverride
         )
         val (sw, sh) = com.andrerinas.openheadunit.utils.AnnouncedDensityPolicy.phoneCanvas(vw, vh, par)
         val cw = com.andrerinas.openheadunit.utils.AnnouncedDensityPolicy.canvasDp(sw, d.announced)
@@ -4530,11 +4537,46 @@ class SettingsFragment : Fragment() {
     }
 
     private fun launchCarPlayIdentityPicker() {
-        try {
-            identityImportLauncher.launch("*/*")
-        } catch (e: ActivityNotFoundException) {
-            ToastUtils.showToast(requireContext(), getString(R.string.carplay_native_import_no_picker), Toast.LENGTH_LONG, force = true)
+        val ctx = requireContext()
+        val strategy = com.andrerinas.openheadunit.connection.carplaynative.CarPlayIdentityLocalFiles.chooseStrategy(
+            Build.VERSION.SDK_INT,
+            com.andrerinas.openheadunit.connection.carplaynative.CarPlayIdentityLocalFiles.canResolveOpenDocument(ctx),
+        )
+        if (strategy == com.andrerinas.openheadunit.connection.carplaynative.CarPlayIdentityLocalFiles.PickerStrategy.OPEN_DOCUMENT) {
+            try {
+                identityImportLauncher.launch("*/*")
+                return
+            } catch (_: ActivityNotFoundException) {
+                // Fall through to the built-in local folder picker.
+            }
         }
+        launchCarPlayIdentityLocalFallback()
+    }
+
+    private fun launchCarPlayIdentityLocalFallback() {
+        val ctx = requireContext()
+        if (Build.VERSION.SDK_INT in Build.VERSION_CODES.M..Build.VERSION_CODES.S_V2 &&
+            ContextCompat.checkSelfPermission(ctx, android.Manifest.permission.READ_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED
+        ) {
+            identityStoragePermissionLauncher.launch(android.Manifest.permission.READ_EXTERNAL_STORAGE)
+        } else {
+            openLocalCarPlayIdentityPicker()
+        }
+    }
+
+    private fun openLocalCarPlayIdentityPicker() {
+        if (!isAdded) return
+        com.andrerinas.openheadunit.connection.carplaynative.CarPlayIdentityLocalPickerDialog.show(
+            context = requireContext(),
+            onFilesSelected = { uris -> importCarPlayIdentity(uris) },
+            onTryGetContent = {
+                try {
+                    identityGetContentLauncher.launch("*/*")
+                } catch (_: ActivityNotFoundException) {
+                    ToastUtils.showToast(requireContext(), getString(R.string.carplay_native_import_no_picker), Toast.LENGTH_LONG, force = true)
+                }
+            },
+        )
     }
 
     private fun importCarPlayIdentity(uris: List<Uri>) {
@@ -5874,25 +5916,53 @@ class SettingsFragment : Fragment() {
      * wireless mode 2 strategy 4. Deliberately not offered where nothing calls
      * HotspotManager.setHotspotEnabled(), since a control that changes nothing is worse than none.
      */
-    private fun addHotspotBandSetting(items: MutableList<SettingItem>) {
+    private fun addHotspotBandSetting(items: MutableList<SettingItem>, picksSource: Boolean = false) {
+        val shown = if (picksSource) {
+            LocalHotspotPolicy.shownBand(Build.VERSION.SDK_INT, pendingHotspotSource(), pendingHotspotBandPreference())
+        } else {
+            pendingHotspotBandPreference()
+        }
         items.add(SettingItem.SegmentedButtonSettingEntry(
             stableId = "hotspotBand",
             nameResId = R.string.hotspot_band,
-            helpResId = R.string.hotspot_band_hint,
+            helpResId = if (picksSource) R.string.hotspot_band_source_hint else R.string.hotspot_band_hint,
             options = listOf(
                 getString(R.string.hotspot_band_auto),
                 getString(R.string.hotspot_band_5ghz),
                 getString(R.string.hotspot_band_24ghz)
             ),
-            selectedIndex = (pendingHotspotBand ?: 0).coerceIn(0, 2),
+            selectedIndex = shown.ordinal,
             onOptionSelected = { index ->
                 pendingHotspotBand = index
+                val sourceChanged = picksSource && applyHotspotSourceForBand()
                 checkChanges()
                 updateSettingsList()
-                // No credentials preflight here, unlike the transport button above: the band
-                // changes what we ask the radio for, not what this unit can tell a phone.
+                // The band alone needs no credentials preflight: it changes what we ask the radio
+                // for, not what this unit can tell a phone. A changed source does change that.
+                if (sourceChanged) onHotspotSourceChangedByBand()
             }
         ))
+    }
+
+    /** Moves "Use the system hotspot" to the source that can run on the picked band. True when it moved. */
+    private fun applyHotspotSourceForBand(): Boolean {
+        val before = pendingUseSystemHotspot ?: settings.useSystemHotspot
+        val after = LocalHotspotPolicy.useSystemAfterBandChoice(
+            Build.VERSION.SDK_INT, pendingHotspotBandPreference(), before
+        )
+        pendingUseSystemHotspot = after
+        // The local hotspot started by itself. Keep that when the choice moves to the system one.
+        if (after && !before) pendingAutoEnableHotspot = true
+        return before != after
+    }
+
+    /** One dialog at a time: the start permission first, else what the new source still needs. */
+    private fun onHotspotSourceChangedByBand() {
+        if (pendingUseSystemHotspot == true && !AppPermissions.isWriteSettingsGranted(requireContext())) {
+            showPermissionDialog()
+        } else {
+            runCredentialsPreflight()
+        }
     }
 
     private fun addHotspotToggle(items: MutableList<SettingItem>) {
@@ -6256,10 +6326,8 @@ class SettingsFragment : Fragment() {
         private val SAVE_ITEM_ID = 1001
 
         /**
-         * List position carried across an activity recreate. SettingsActivity rebuilds its nav
-         * graph on recreate, which starts a fresh instance of this fragment without its saved
-         * state, so the position (and with it the highlighted group) is handed over here.
-         * SettingsActivity clears it on a normal open.
+         * A second recreate with a sub-screen open saves no position, since this view was never built.
+         * This carries it over. SettingsActivity clears it on a normal open.
          */
         @JvmStatic
         var carriedScroll: android.os.Parcelable? = null
@@ -6494,9 +6562,15 @@ class SettingsFragment : Fragment() {
 }
 
 /** One picker for every API level: `OpenDocument` needs API 19 and `minSdk` is 16. It returns one or more files. */
-internal class OpenAnyFiles : androidx.activity.result.contract.ActivityResultContract<String, List<Uri>>() {
+internal class OpenAnyFiles(
+    private val forceGetContent: Boolean = false,
+) : androidx.activity.result.contract.ActivityResultContract<String, List<Uri>>() {
     override fun createIntent(context: Context, input: String): Intent {
-        val action = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) Intent.ACTION_OPEN_DOCUMENT else Intent.ACTION_GET_CONTENT
+        val action = if (!forceGetContent && Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
+            Intent.ACTION_OPEN_DOCUMENT
+        } else {
+            Intent.ACTION_GET_CONTENT
+        }
         return Intent(action).addCategory(Intent.CATEGORY_OPENABLE).setType(input).apply {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR2) putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
         }

@@ -105,6 +105,12 @@
     <string name="threshold_brightness_hint">Modul întunecat se activează când luminozitatea ecranului este sub această valoare. Android raportează luminozitatea ca 0–255, dar intervalul real poate varia în funcție de dispozitiv. Poate fi nevoie să încerci mai multe valori pentru a găsi pragul potrivit pentru dispozitivul tău.</string>
     <string name="current_light_reading">Lumină actuală: %d Lux</string>
     <string name="enable_fine_lux_control">Control fin (0–100 Lux)</string>
+    <string name="light_sensor_hysteresis_title">Histerezis</string>
+    <string name="light_sensor_hysteresis_help">Marjă peste prag înainte de revenirea la modul de zi (previne pâlpâirea)</string>
+    <string name="light_sensor_hysteresis_hint">Marjă suplimentară de lumină necesară pentru revenirea la modul de zi. Valori mai mari reduc pâlpâirea pe vreme schimbătoare.</string>
+    <string name="light_sensor_delay_title">Întârziere la comutare</string>
+    <string name="light_sensor_delay_help">Cât timp lumina trebuie să rămână dincolo de prag înainte de comutare</string>
+    <string name="light_sensor_delay_hint">Timp de așteptare în secunde înainte de comutarea între modul de zi și cel de noapte.</string>
     <string name="car_signal_calibration_info_format">car_mode curent: %1$d. Mapare: %2$s.</string>
     <string name="car_signal_mapping_default">0 = Zi, diferit de zero = Noapte</string>
     <string name="car_signal_mapping_inverted">0 = Noapte, diferit de zero = Zi</string>
@@ -671,7 +677,11 @@
     <string name="performance_overlay_no_lines">Fără linii</string>
     <string name="show_performance_overlay">Afișează suprapunerea de performanță</string>
     <string name="overlay_position">Poziția suprapunerii de performanță</string>
-    <string name="overlay_position_help">Pune caseta cu valori în colțul din stânga sus sau din dreapta sus al imaginii. Mut-o dacă o bară de pe ecranul unității acoperă acel colț.</string>
+    <string name="overlay_position_help">Pune caseta cu valori peste imagine: în stânga sus, în dreapta sus sau într-un loc ales cu opțiunea Personalizată. Mut-o dacă o bară de pe ecranul unității o acoperă. Poți trage caseta în previzualizare.</string>
+    <string name="overlay_position_custom">Personalizată</string>
+    <string name="overlay_position_custom_value">Personalizată (X %1$d%%, Y %2$d%%)</string>
+    <string name="overlay_position_x">Poziție orizontală</string>
+    <string name="overlay_position_y">Poziție verticală</string>
     <string name="overlay_permission_required">Pornirea automată necesită permisiunea „Afișare peste alte aplicații”</string>
     <string name="usb_access_needed">Open Headunit nu are acces la acest dispozitiv USB. Apasă USB pentru a permite accesul. Dacă se deschide altă aplicație pentru el, șterge setarea implicită USB a acelei aplicații din setările Android.</string>
     <string name="usb_permission_denied">Permisiunea USB a fost refuzată. Permite accesul USB pentru a te conecta automat.</string>
@@ -915,6 +925,11 @@
     <string name="carplay_native_import_corrupt">Fișierul este deteriorat sau trunchiat</string>
     <string name="carplay_native_import_wrong_format">Fișierele necesită un certificat PKCS#7 și o cheie PKCS#8 necriptată, P-256 sau RSA, în format DER sau PEM</string>
     <string name="carplay_native_import_no_picker">Această unitate nu are selector de fișiere</string>
+    <string name="carplay_native_import_local_title">Selectează certificatul și cheia</string>
+    <string name="carplay_native_import_local_confirm">Importă</string>
+    <string name="carplay_native_import_local_none_selected">Selectează cel puțin un fișier</string>
+    <string name="carplay_native_import_other_picker">Altă aplicație de fișiere</string>
+    <string name="carplay_native_import_local_empty">Nu au fost găsite fișiere de certificat sau cheie (.pem, .crt, .cer, .key, .der, .p7b, .pk8) în Descărcări, Documente sau folderul aplicației.\n\nCopiază fișierele în:\n%1$s\n\nși încearcă din nou.</string>
 
     <!-- Brightness, quick settings, key back, backup, wireless helper QR -->
     <string name="current_brightness_reading">Luminozitate curentă: %d / 255</string>
@@ -1048,7 +1063,7 @@
     <string name="settings_search_clear">Șterge căutarea</string>
     <string name="settings_search_no_results">Nicio setare nu corespunde cu „%1$s”.</string>
     <string name="connection_mode">Mod de conectare</string>
-    <string name="connection_mode_help">Alege cum se conectează această unitate la telefon: USB, Wi-Fi, Mod autonom sau orice combinație. Ecranul principal și setările arată doar opțiunile pentru modurile alese. Dacă Wi-Fi nu este ales, aplicația nu pornește conexiunea wireless în fundal.</string>
+    <string name="connection_mode_help">Alege cum se conectează această unitate la telefon: USB, Wi-Fi, Mod autonom sau orice combinație. Ecranul principal și setările arată doar opțiunile pentru modurile alese. Dacă Wi-Fi nu este ales, aplicația nu pornește conexiunea wireless în fundal. Dacă USB nu este ales, aplicația nu conectează singură un telefon introdus în port. Un adaptor wireless în portul USB necesită alegerea USB.</string>
     <string name="connection_kind_usb_cable">Cablu USB (direct)</string>
     <string name="connection_kind_usb_wireless_adapter">Adaptor wireless USB</string>
     <string name="connection_kind_wifi">Wi-Fi</string>
@@ -1141,6 +1156,9 @@
     <string name="dpi_row_auto_format">Automat: %1$d (%2$dx%3$d dp)</string>
     <string name="dpi_row_clamped_format">%1$d, trimis ca %2$d (%3$dx%4$d dp)</string>
     <string name="dpi_clamped_note">Android Auto necesită o suprafață de cel puțin 748x450 dp, așa că %1$d DPI se trimite ca %2$d.</string>
+    <string name="dpi_clamped_note_portrait">În modul portret, Google Maps din Android Auto ignoră atingerea pe o suprafață mai îngustă de 730 dp, așa că %1$d DPI se trimite ca %2$d.</string>
+    <string name="dpi_portrait_override_note">Trimis ca %1$d DPI. În portret peste %2$d DPI, Google Maps în Android Auto nu primește atingeri, iar cardul media de sub hartă dispare.</string>
+    <string name="dpi_layout_above_cap">Peste limita de atingere</string>
     <string name="dpi_floor_override_note">%1$d DPI se trimite așa cum a fost ales. Peste %2$d DPI suprafața este mai mică decât cei 748x450 dp de care are nevoie Android Auto și poate apărea o aranjare redusă.</string>
     <string name="onb_conn_usb_label">USB (sau adaptor)</string>
     <string name="onb_connection_self_detail">Modul autonom rulează Android Auto pe acest dispozitiv fără a conecta un telefon.</string>
@@ -1364,6 +1382,7 @@
     <string name="hotspot_band_5ghz">Doar 5 GHz</string>
     <string name="hotspot_band_24ghz">Doar 2.4 GHz</string>
     <string name="hotspot_band_hint">Automat solicită 5 GHz și revine la 2,4 GHz dacă este necesar. 2,4 GHz este fiabil până la 720p, așa că alegeți doar 5 GHz pentru rezoluții mai mari.</string>
+    <string name="hotspot_band_source_hint">Doar 5 GHz folosește hotspotul acestei unități, deoarece Android nu permite unei aplicații să aleagă banda hotspotului pe care îl pornește singură. Setați acel hotspot la 5 GHz în setările unității și introduceți mai jos numele și parola.</string>
     <string name="wifi_direct_band">Bandă WiFi Direct</string>
     <string name="wifi_direct_band_auto">Automat</string>
     <string name="wifi_direct_band_5ghz">Doar 5 GHz</string>
@@ -1381,7 +1400,8 @@
     <string name="connection_issue_banner_local_hotspot">Această unitate nu a putut porni propriul hotspot, așa că telefonul nu avea la ce rețea să se conecteze. Atingeți pentru a activa „Folosește hotspotul sistemului”.</string>
     <string name="use_system_hotspot">Folosește hotspotul sistemului</string>
     <string name="use_system_hotspot_summary">Dezactivat: aplicația pornește propriul hotspot și nu necesită configurare.</string>
-    <string name="use_system_hotspot_help">Dezactivat: pe Android 8 și versiuni ulterioare, aplicația pornește propriul hotspot local și nu trebuie configurat nimic. Rândurile pentru nume, parolă, interfață, bandă și canal nu au atunci niciun efect, deci sunt ascunse. Valorile dvs. rămân salvate. Activat: aplicația folosește hotspotul acestei unități ca înainte, iar numele, parola și interfața le puteți seta manual.</string>
+    <string name="use_system_hotspot_help">Dezactivat: pe Android 8 și versiuni ulterioare, aplicația pornește propriul hotspot local și nu trebuie configurat nimic. Rândurile pentru nume, parolă, interfață și canal nu au atunci niciun efect, deci sunt ascunse. Valorile dvs. rămân salvate. Activat: aplicația folosește hotspotul acestei unități ca înainte, iar numele, parola și interfața le puteți seta manual.</string>
+    <string name="connection_issue_banner_wifi_direct_restarts_unit">Android de pe această unitate a repornit cât timp telefonul era în rețeaua ei WiFi Direct. Atingeți pentru a folosi hotspotul ei.</string>
     <string name="connection_issue_banner_wifi_direct_refused">Această unitate nu a putut crea rețeaua WiFi Direct pentru telefon. Încercați să o deconectați de la alt WiFi sau atingeți pentru a folosi hotspotul ei.</string>
     <string name="connection_issue_banner_wifi_direct_cycled">O altă aplicație oprește întruna WiFi Direct, de obicei o aplicație de proiecție preinstalată, precum ZLink sau CarLife. Dezactivați-o sau atingeți pentru a folosi hotspotul.</string>
     <string name="connection_issue_banner_hotspot_config">Această unitate nu partajează numele și parola hotspotului cu aplicația. Atingeți pentru a le introduce manual.</string>
@@ -1462,6 +1482,13 @@
     <string name="audio_stream_settings">Fluxuri audio</string>
     <string name="audio_stream_settings_description">Alege fluxul de sistem pe care se redă fiecare canal Android Auto.</string>
     <string name="audio_stream_settings_info">Android Auto trimite sunetul pe trei canale: Media, Ghidare și Sunete de sistem. Fiecare ajunge la unitatea auto pe un flux de sistem, iar fluxul ales stabilește ce tastă de volum urmează și, pe multe unități, dacă amplificatorul se activează pentru el. Folosește butonul difuzorului pentru a auzi un ton de test pe flux înainte de salvare.</string>
+    <string name="audio_routing">Rutare audio</string>
+    <string name="audio_routing_summary">Cum este etichetat pentru sistem sunetul din Android Auto și CarPlay.</string>
+    <string name="audio_routing_auto">Automat</string>
+    <string name="audio_routing_streams">Fluxuri Android</string>
+    <string name="audio_routing_car">Utilizări audio ale mașinii (Android Automotive)</string>
+    <string name="audio_routing_help">Automat: utilizări audio ale mașinii pe o mașină cu Android Automotive, fluxuri Android pe orice altă unitate auto.\n\nFluxuri Android: fiecare canal se aude pe fluxul ales mai jos, ca înainte. Alegeți această opțiune dacă sunetul dispare cu utilizările audio ale mașinii.\n\nUtilizări audio ale mașinii: etichetează sunetul la fel ca aplicațiile integrate ale mașinii, astfel încât indicațiile folosesc volumul navigației și reduc muzica în loc să o întrerupă. Alegeți această opțiune dacă unitatea auto rutează sunetul așa, dar nu este detectată.</string>
+    <string name="audio_routing_car_hint">Utilizările audio ale mașinii sunt active, așa că opțiunile de flux de mai jos nu se aplică.</string>
     <string name="audio_channel_media">Media</string>
     <string name="audio_channel_media_description">Redarea aplicațiilor: muzică, podcasturi, radio și cărți audio. Singurul canal trimis în stereo (48 kHz).</string>
     <string name="audio_channel_media_summary">Redarea aplicațiilor: muzică, podcasturi, radio, cărți audio. Stereo, 48 kHz.</string>
@@ -1512,9 +1539,9 @@
     <string name="native_driver_selection_mode_off">Dezactivat</string>
     <string name="native_driver_selection_mode_auto">Automat</string>
     <string name="native_driver_selection_mode_always">Întreabă mereu</string>
-    <string name="native_driver_selection_help">Alege când întreabă aplicația ce telefon să folosească. Dezactivat: nu întreabă niciodată, iar butonul WiFi conectează telefonul cel mai probabil. Automat: întreabă doar dacă sunt asociate mai multe telefoane. Cu un singur telefon conectat prin Bluetooth sau un singur telefon cunoscut, îl folosește pe acela. Întreabă mereu: întreabă la fiecare pornire dacă sunt asociate mai multe telefoane. Cât timp lista este deschisă, niciun telefon nu se conectează până alegeți unul sau se termină numărătoarea inversă. Dacă două telefoane sunt conectate, cel mai probabil este cel mai sus în lista de telefoane.</string>
+    <string name="native_driver_selection_help">Alege când întreabă aplicația ce telefon să folosească. Dezactivat: nu întreabă niciodată, iar butonul WiFi conectează telefonul cel mai probabil. Automat: întreabă doar dacă sunt asociate mai multe telefoane. Cu un singur telefon conectat prin Bluetooth sau un singur telefon cunoscut, îl folosește pe acela. Întreabă mereu: întreabă la fiecare pornire, chiar și cu un singur telefon asociat, și așteaptă alegerea dvs. fără numărătoare inversă. Niciun telefon nu se conectează până alegeți unul. Dacă două telefoane sunt conectate, cel mai probabil este cel mai sus în lista de telefoane.</string>
     <string name="native_driver_selection_timeout">Numărătoare inversă conectare automată</string>
-    <string name="native_driver_selection_timeout_help">Când se deschide lista de telefoane, ea numără invers și apoi se conectează la cel mai probabil telefon. Aici stabilești numărătoarea inversă, de la 3 la 30 de secunde. Atinge un telefon înainte de final ca să-l alegi singur.</string>
+    <string name="native_driver_selection_timeout_help">În modul Automat, când se deschide lista de telefoane, ea numără invers și apoi se conectează la cel mai probabil telefon. Aici stabilești numărătoarea inversă, de la 3 la 30 de secunde. Atinge un telefon înainte de final ca să-l alegi singur. Întreabă mereu nu are numărătoare inversă.</string>
     <string name="switch_driver">Schimbă telefonul</string>
     <string name="driver_device_connected">În vehicul / Conectat</string>
     <string name="driver_device_paired">Asociat</string>
@@ -1628,6 +1655,7 @@
     <string name="aa_exit_action_oem_launcher">Revenire la lansatorul OEM (Minimizare)</string>
     <string name="aa_exit_action_app_home">Revenire la ecranul principal al aplicației</string>
     <string name="aa_exit_action_disconnect">Deconectează sesiunea</string>
+    <string name="aa_exit_action_dialog">Afișează dialogul de ieșire</string>
     <string name="logs_copied_to_clipboard">Jurnalele au fost copiate în clipboard. Dacă jurnalul a depășit ~250 KB, s-au copiat doar începutul și sfârșitul, pentru a respecta limita clipboardului Android. Jurnalul complet este salvat în:\n%s</string>
     <string name="logs_copy_to_clipboard_failed">Nu s-au putut copia jurnalele în clipboard</string>
     <string name="connecting_driver">Se pornește Android Auto cu %s</string>
@@ -2077,4 +2105,14 @@
     <string name="home_action_connect_carplay_usb">Verifică conexiunea USB</string>
     <string name="carplay_connecting">Se conectează la Apple CarPlay…</string>
     <string name="exit_dialog_title_carplay">Ieși din Apple CarPlay?</string>
+    <string name="mic_preferred_device">Dispozitiv microfon</string>
+    <string name="mic_preferred_device_help">Alege o intrare specifică de microfon (de ex. cască Bluetooth, microfon USB sau microfon încorporat). Dacă dispozitivul ales nu este conectat, Open Headunit revine automat la microfonul implicit al sistemului.</string>
+    <string name="mic_device_auto">Automat (implicit de sistem)</string>
+    <string name="mic_device_not_connected">%1$s (neconectat — se folosește implicit)</string>
+    <string name="mic_device_type_bt_sco">Bluetooth</string>
+    <string name="mic_device_type_bt_le">Bluetooth LE</string>
+    <string name="mic_device_type_usb">USB</string>
+    <string name="mic_device_type_wired">Căști cu fir</string>
+    <string name="mic_device_type_builtin">Încorporat</string>
+    <string name="native_aa_wake_stuck_hint">Telefonul nu se conectează, iar această versiune de Android nu permite aplicației să repornească singură Bluetooth. Pentru a trezi telefonul, oprește și repornește Bluetooth pe telefon sau repornește Open Headunit.</string>
 </resources>

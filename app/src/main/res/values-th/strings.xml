@@ -16,7 +16,7 @@
 
     <!-- Connection mode selector -->
     <string name="connection_mode">โหมดการเชื่อมต่อ</string>
-    <string name="connection_mode_help">เลือกวิธีที่อุปกรณ์นี้เชื่อมต่อกับโทรศัพท์ ได้แก่ USB, Wi-Fi, โหมดตนเอง หรือผสมกัน หน้าจอหลักและการตั้งค่าจะแสดงเฉพาะตัวเลือกของวิธีที่คุณเลือก หากไม่ได้เลือก Wi-Fi แอปจะไม่เริ่มการเชื่อมต่อไร้สายในเบื้องหลัง</string>
+    <string name="connection_mode_help">เลือกวิธีที่อุปกรณ์นี้เชื่อมต่อกับโทรศัพท์ ได้แก่ USB, Wi-Fi, โหมดตนเอง หรือผสมกัน หน้าจอหลักและการตั้งค่าจะแสดงเฉพาะตัวเลือกของวิธีที่คุณเลือก หากไม่ได้เลือก Wi-Fi แอปจะไม่เริ่มการเชื่อมต่อไร้สายในเบื้องหลัง หากไม่ได้เลือก USB แอปจะไม่เชื่อมต่อโทรศัพท์ที่เสียบอยู่โดยอัตโนมัติ อะแดปเตอร์ไร้สายที่เสียบกับพอร์ต USB ต้องเลือก USB ไว้</string>
     <string name="connection_kind_usb_cable">สาย USB (โดยตรง)</string>
     <string name="connection_kind_usb_wireless_adapter">อะแดปเตอร์ไร้สาย USB</string>
     <string name="connection_kind_wifi">Wi-Fi</string>
@@ -205,6 +205,9 @@
     <string name="dpi_row_auto_format">อัตโนมัติ: %1$d (%2$dx%3$d dp)</string>
     <string name="dpi_row_clamped_format">%1$d, ส่งเป็น %2$d (%3$dx%4$d dp)</string>
     <string name="dpi_clamped_note">Android Auto ต้องการพื้นที่อย่างน้อย 748x450 dp จึงส่ง %1$d DPI เป็น %2$d</string>
+    <string name="dpi_clamped_note_portrait">ในแนวตั้ง Google Maps บน Android Auto จะไม่รับการสัมผัสบนพื้นที่ที่แคบกว่า 730 dp จึงส่ง %1$d DPI เป็น %2$d</string>
+    <string name="dpi_portrait_override_note">ส่งเป็น %1$d DPI ในแนวตั้งที่สูงกว่า %2$d DPI Google Maps บน Android Auto จะไม่รับการสัมผัส และการ์ดสื่อใต้แผนที่จะหายไป</string>
+    <string name="dpi_layout_above_cap">เกินขีดจำกัดการสัมผัส</string>
     <string name="dpi_floor_override_note">ส่ง %1$d DPI ตามที่เลือก เมื่อเกิน %2$d DPI พื้นที่จะเล็กกว่า 748x450 dp ที่ Android Auto ต้องการ และอาจแสดงเลย์เอาต์แบบลดขนาด</string>
     <string name="dpi_value_format">%1$d DPI</string>
     <string name="dpi_input_hint">DPI</string>
@@ -322,6 +325,12 @@
     <string name="current_light_reading">แสงปัจจุบัน: %d Lux</string>
     <string name="current_brightness_reading">ความสว่างปัจจุบัน: %d / 255</string>
     <string name="enable_fine_lux_control">การควบคุมแบบละเอียด (0–100 Lux)</string>
+    <string name="light_sensor_hysteresis_title">ฮิสเทอรีซิส</string>
+    <string name="light_sensor_hysteresis_help">ช่วงเผื่อเหนือเกณฑ์ก่อนกลับสู่โหมดกลางวัน (ป้องกันการกะพริบ)</string>
+    <string name="light_sensor_hysteresis_hint">ช่วงเผื่อความสว่างเพิ่มเติมก่อนกลับสู่โหมดกลางวัน ค่าที่สูงขึ้นช่วยลดการกะพริบเมื่อสภาพอากาศแปรปรวน</string>
+    <string name="light_sensor_delay_title">ความหน่วงการสลับโหมด</string>
+    <string name="light_sensor_delay_help">ระยะเวลาที่แสงต้องอยู่เกินเกณฑ์ก่อนสลับโหมด</string>
+    <string name="light_sensor_delay_hint">เวลารอเป็นวินาทีก่อนสลับระหว่างโหมดกลางวันและกลางคืน</string>
     <string name="car_signal_calibration_info_format">ค่า car_mode ปัจจุบัน: %1$d การแมป: %2$s</string>
     <string name="car_signal_mapping_default">0 = กลางวัน, ไม่เป็นศูนย์ = กลางคืน</string>
     <string name="car_signal_mapping_inverted">0 = กลางคืน, ไม่เป็นศูนย์ = กลางวัน</string>
@@ -810,6 +819,7 @@
     <string name="aa_exit_action_oem_launcher">กลับสู่ลอนเชอร์ติดรถ (ย่อขนาด)</string>
     <string name="aa_exit_action_app_home">กลับสู่หน้าแรกของแอป</string>
     <string name="aa_exit_action_disconnect">ยกเลิกการเชื่อมต่อเซสชัน</string>
+    <string name="aa_exit_action_dialog">แสดงกล่องโต้ตอบออก</string>
     <string name="forced_scale">บังคับปรับขนาด (แก้ปัญหารุ่นเก่า)</string>
     <string name="forced_scale_description">แก้ไขปัญหาการปรับขนาดบนอุปกรณ์รุ่นเก่าบางรุ่นที่ใช้ SurfaceView ใช้เฉพาะเมื่อภาพดูบิดเบี้ยวหรือเลื่อน</string>
     <string name="forced_scale_summary">แก้การปรับขนาดบนอุปกรณ์รุ่นเก่าที่ใช้ SurfaceView</string>
@@ -854,6 +864,13 @@
     <string name="audio_stream_settings">สตรีมเสียง</string>
     <string name="audio_stream_settings_description">เลือกสตรีมระบบที่แต่ละช่องของ Android Auto ใช้เล่นเสียง</string>
     <string name="audio_stream_settings_info">Android Auto ส่งเสียงผ่านสามช่อง ได้แก่ สื่อ, การนำทาง และเสียงระบบ แต่ละช่องจะส่งมายังเฮดยูนิตผ่านสตรีมระบบ และสตรีมที่เลือกจะกำหนดว่าปุ่มปรับเสียงปุ่มใดควบคุม รวมถึงเฮดยูนิตหลายรุ่นจะเปิดเสียงแอมป์ให้ช่องนั้นหรือไม่ ใช้ปุ่มลำโพงเพื่อฟังเสียงทดสอบบนสตรีมก่อนบันทึก</string>
+    <string name="audio_routing">การกำหนดเส้นทางเสียง</string>
+    <string name="audio_routing_summary">วิธีที่ระบบระบุประเภทเสียงจาก Android Auto และ CarPlay</string>
+    <string name="audio_routing_auto">อัตโนมัติ</string>
+    <string name="audio_routing_streams">สตรีม Android</string>
+    <string name="audio_routing_car">การใช้งานเสียงของรถ (Android Automotive)</string>
+    <string name="audio_routing_help">อัตโนมัติ: ใช้การใช้งานเสียงของรถในรถ Android Automotive และใช้สตรีม Android ในเฮดยูนิตอื่นทั้งหมด\n\nสตรีม Android: แต่ละช่องจะเล่นบนสตรีมที่เลือกไว้ด้านล่างเหมือนเดิม เลือกตัวเลือกนี้หากเสียงหายไปเมื่อใช้การใช้งานเสียงของรถ\n\nการใช้งานเสียงของรถ: ระบุประเภทเสียงแบบเดียวกับแอปในตัวของรถ เสียงนำทางจึงใช้ระดับเสียงการนำทางและลดเสียงเพลงลงแทนการหยุดชั่วคราว เลือกตัวเลือกนี้หากเฮดยูนิตของคุณกำหนดเส้นทางเสียงแบบนี้แต่ตรวจไม่พบ</string>
+    <string name="audio_routing_car_hint">กำลังใช้การใช้งานเสียงของรถอยู่ ตัวเลือกสตรีมด้านล่างจึงไม่มีผล</string>
     <string name="audio_channel_media">สื่อ</string>
     <string name="audio_channel_media_description">การเล่นของแอป: เพลง พอดแคสต์ วิทยุ และหนังสือเสียง เป็นช่องเดียวที่ส่งแบบสเตอริโอ (48 kHz)</string>
     <string name="audio_channel_media_summary">การเล่นของแอป: เพลง พอดแคสต์ วิทยุ หนังสือเสียง สเตอริโอ 48 kHz</string>
@@ -1208,7 +1225,11 @@
     <string name="performance_overlay_no_lines">ไม่มีบรรทัด</string>
     <string name="show_performance_overlay">แสดงข้อมูลประสิทธิภาพ</string>
     <string name="overlay_position">ตำแหน่งข้อมูลประสิทธิภาพ</string>
-    <string name="overlay_position_help">วางกล่องค่าที่วัดไว้ที่มุมซ้ายบนหรือมุมขวาบนของภาพ ย้ายหากมีแถบบนหน้าจอของอุปกรณ์บังมุมนั้น</string>
+    <string name="overlay_position_help">วางกล่องค่าที่วัดไว้บนภาพ: มุมซ้ายบน มุมขวาบน หรือตำแหน่งที่คุณเลือกด้วย \"กำหนดเอง\" ย้ายหากมีแถบบนหน้าจอของอุปกรณ์บังกล่อง คุณลากกล่องในตัวอย่างได้</string>
+    <string name="overlay_position_custom">กำหนดเอง</string>
+    <string name="overlay_position_custom_value">กำหนดเอง (X %1$d%%, Y %2$d%%)</string>
+    <string name="overlay_position_x">ตำแหน่งแนวนอน</string>
+    <string name="overlay_position_y">ตำแหน่งแนวตั้ง</string>
     <string name="five_ghz_channel">ช่องสัญญาณ 5 GHz</string>
     <string name="five_ghz_channel_auto">อัตโนมัติ</string>
     <string name="five_ghz_channel_option">ช่องสัญญาณ %1$d (%2$d MHz)</string>
@@ -1468,6 +1489,7 @@
     <string name="hotspot_band_5ghz">5 GHz เท่านั้น</string>
     <string name="hotspot_band_24ghz">2.4 GHz เท่านั้น</string>
     <string name="hotspot_band_hint">อัตโนมัติจะขอ 5 GHz และเปลี่ยนไปใช้ 2.4 GHz หากจำเป็น 2.4 GHz เสถียรถึง 720p ดังนั้นควรเลือก 5 GHz เท่านั้นเมื่อใช้ความละเอียดสูงกว่านี้</string>
+    <string name="hotspot_band_source_hint">5 GHz เท่านั้นจะใช้ฮอตสปอตของยูนิตนี้ เพราะ Android ไม่ให้แอปเลือกย่านความถี่ของฮอตสปอตที่แอปเริ่มเอง ตั้งฮอตสปอตนั้นเป็น 5 GHz ในการตั้งค่าของยูนิต แล้วใส่ชื่อและรหัสผ่านด้านล่าง</string>
     <string name="wifi_direct_band">ย่านความถี่ Wi-Fi Direct</string>
     <string name="wifi_direct_band_auto">อัตโนมัติ</string>
     <string name="wifi_direct_band_5ghz">5 GHz เท่านั้น</string>
@@ -1497,10 +1519,11 @@
     <string name="connection_issue_banner_local_hotspot">ยูนิตนี้เริ่มฮอตสปอตของตัวเองไม่ได้ โทรศัพท์จึงไม่มีเครือข่ายให้เข้าร่วม แตะเพื่อเปิด “ใช้ฮอตสปอตของระบบ”</string>
     <string name="use_system_hotspot">ใช้ฮอตสปอตของระบบ</string>
     <string name="use_system_hotspot_summary">ปิด: แอปเริ่มฮอตสปอตของตัวเองและไม่ต้องตั้งค่า</string>
-    <string name="use_system_hotspot_help">ปิด: ใน Android 8 ขึ้นไป แอปจะเริ่มฮอตสปอตภายในของตัวเองและไม่ต้องตั้งค่าอะไร แถวชื่อ รหัสผ่าน อินเทอร์เฟซ ย่านความถี่ และช่องสัญญาณจึงไม่มีผลและถูกซ่อนไว้ ค่าที่ตั้งไว้ยังคงถูกบันทึกอยู่ เปิด: แอปใช้ฮอตสปอตของยูนิตนี้เหมือนเดิม และคุณตั้งชื่อ รหัสผ่าน และอินเทอร์เฟซเองได้</string>
+    <string name="use_system_hotspot_help">ปิด: ใน Android 8 ขึ้นไป แอปจะเริ่มฮอตสปอตภายในของตัวเองและไม่ต้องตั้งค่าอะไร แถวชื่อ รหัสผ่าน อินเทอร์เฟซ และช่องสัญญาณจึงไม่มีผลและถูกซ่อนไว้ ค่าที่ตั้งไว้ยังคงถูกบันทึกอยู่ เปิด: แอปใช้ฮอตสปอตของยูนิตนี้เหมือนเดิม และคุณตั้งชื่อ รหัสผ่าน และอินเทอร์เฟซเองได้</string>
     <string name="connection_issue_banner_hotspot_config">ยูนิตนี้ไม่แจ้งชื่อและรหัสผ่านฮอตสปอตแก่แอป แตะเพื่อป้อนด้วยตนเอง</string>
     <string name="auto_restart_wifi_summary">รีสตาร์ท Wi-Fi เองเมื่อ WiFi Direct ค้าง ต้องใช้รูทหรือ ADB ในเครื่อง</string>
     <string name="auto_restart_wifi_description">ปิดแล้วเปิด Wi-Fi เองเมื่อ WiFi Direct ค้าง ซึ่งอาจเกิดขึ้นหลังจากปิดแอปกลางเซสชัน ต้องใช้รูทหรือ ADB ในเครื่อง ไม่ทำงานระหว่างเซสชัน</string>
+    <string name="connection_issue_banner_wifi_direct_restarts_unit">Android บนยูนิตนี้รีสตาร์ทขณะที่โทรศัพท์ของคุณอยู่บนเครือข่าย Wi-Fi Direct ของยูนิต แตะเพื่อใช้ฮอตสปอตของยูนิตนี้แทน</string>
     <string name="connection_issue_banner_wifi_direct_refused">ยูนิตนี้สร้างเครือข่าย Wi-Fi Direct ให้โทรศัพท์ของคุณไม่ได้ ลองยกเลิกการเชื่อมต่อกับ Wi-Fi อื่น หรือแตะเพื่อใช้ฮอตสปอตของยูนิตนี้แทน</string>
     <string name="connection_issue_banner_wifi_direct_cycled">มีแอปอื่นปิด Wi-Fi Direct ซ้ำๆ ซึ่งมักเป็นแอปฉายภาพหน้าจอที่ติดตั้งมาล่วงหน้า เช่น ZLink หรือ CarLife ให้ปิดใช้งานแอปนั้น หรือแตะเพื่อใช้ฮอตสปอตแทน</string>
     <string name="connection_issue_banner_wifi_radio_off">Wi-Fi ของยูนิตนี้ปิดอยู่ และ Android ไม่อนุญาตให้แอปเปิดให้ เปิด Wi-Fi หรือแตะเพื่อใช้ฮอตสปอตของยูนิตนี้แทน</string>
@@ -1618,6 +1641,11 @@
     <string name="carplay_native_import_corrupt">ไฟล์เสียหายหรือไม่สมบูรณ์</string>
     <string name="carplay_native_import_wrong_format">ไฟล์ต้องมีใบรับรอง PKCS#7 และคีย์ PKCS#8 ที่ไม่เข้ารหัส (P-256 หรือ RSA) ในรูปแบบ DER หรือ PEM</string>
     <string name="carplay_native_import_no_picker">อุปกรณ์นี้ไม่มีตัวเลือกไฟล์</string>
+    <string name="carplay_native_import_local_title">เลือกใบรับรองและคีย์</string>
+    <string name="carplay_native_import_local_confirm">นำเข้า</string>
+    <string name="carplay_native_import_local_none_selected">เลือกอย่างน้อยหนึ่งไฟล์</string>
+    <string name="carplay_native_import_other_picker">แอปจัดการไฟล์อื่น</string>
+    <string name="carplay_native_import_local_empty">ไม่พบไฟล์ใบรับรองหรือคีย์ (.pem, .crt, .cer, .key, .der, .p7b, .pk8) ในโฟลเดอร์ Download, Documents หรือโฟลเดอร์แอป\n\nคัดลอกไฟล์ของคุณไปที่:\n%1$s\n\nแล้วลองอีกครั้ง</string>
     <string name="use_libusb">ใช้ไดรเวอร์ USB ดั้งเดิม (Native)</string>
     <string name="use_libusb_description">ใช้ libusb สำหรับการสื่อสาร ปิดใช้งานเพื่อใช้ Android USB API มาตรฐาน</string>
     <string name="use_libusb_help">ใช้ไลบรารี USB ของแอปเองแทนระบบ USB ของ Android สำหรับการเชื่อมต่อสายกับโทรศัพท์ ควรปิดไว้ เปิดเฉพาะเมื่อพบโทรศัพท์ผ่าน USB แต่ Android Auto ไม่เริ่มทำงาน ไม่มีผลกับการเชื่อมต่อไร้สาย</string>
@@ -1722,9 +1750,9 @@
     <string name="native_driver_selection_mode_off">ปิดอยู่</string>
     <string name="native_driver_selection_mode_auto">อัตโนมัติ</string>
     <string name="native_driver_selection_mode_always">ถามเสมอ</string>
-    <string name="native_driver_selection_help">เลือกว่าแอปจะถามเมื่อใดว่าจะใช้โทรศัพท์เครื่องไหน ปิดอยู่: ไม่ถามเลย และปุ่ม WiFi จะเชื่อมต่อโทรศัพท์ที่น่าจะใช่ที่สุด อัตโนมัติ: แอปถามเฉพาะเมื่อจับคู่โทรศัพท์ไว้มากกว่าหนึ่งเครื่อง หากมีโทรศัพท์เชื่อมต่อบลูทูธเครื่องเดียว หรือรู้จักเครื่องเดียว จะใช้เครื่องนั้น ถามเสมอ: แอปถามทุกครั้งที่เริ่มทำงาน เมื่อจับคู่โทรศัพท์ไว้มากกว่าหนึ่งเครื่อง ขณะที่รายการเปิดอยู่ จะไม่มีโทรศัพท์เครื่องใดเชื่อมต่อ จนกว่าคุณจะเลือกหนึ่งเครื่องหรือการนับถอยหลังสิ้นสุด หากเชื่อมต่ออยู่สองเครื่อง เครื่องที่น่าจะใช่ที่สุดคือเครื่องที่อยู่สูงกว่าในรายการโทรศัพท์</string>
+    <string name="native_driver_selection_help">เลือกว่าแอปจะถามเมื่อใดว่าจะใช้โทรศัพท์เครื่องไหน ปิดอยู่: ไม่ถามเลย และปุ่ม WiFi จะเชื่อมต่อโทรศัพท์ที่น่าจะใช่ที่สุด อัตโนมัติ: แอปถามเฉพาะเมื่อจับคู่โทรศัพท์ไว้มากกว่าหนึ่งเครื่อง หากมีโทรศัพท์เชื่อมต่อบลูทูธเครื่องเดียว หรือรู้จักเครื่องเดียว จะใช้เครื่องนั้น ถามเสมอ: แอปถามทุกครั้งที่เริ่มทำงาน แม้จับคู่โทรศัพท์ไว้เครื่องเดียว และรอให้คุณเลือกโดยไม่มีการนับถอยหลัง จะไม่มีโทรศัพท์เครื่องใดเชื่อมต่อ จนกว่าคุณจะเลือกหนึ่งเครื่อง หากเชื่อมต่ออยู่สองเครื่อง เครื่องที่น่าจะใช่ที่สุดคือเครื่องที่อยู่สูงกว่าในรายการโทรศัพท์</string>
     <string name="native_driver_selection_timeout">นับถอยหลังเชื่อมต่ออัตโนมัติ</string>
-    <string name="native_driver_selection_timeout_help">เมื่อรายการโทรศัพท์หลักเปิดขึ้น จะนับถอยหลังแล้วเชื่อมต่อกับโทรศัพท์ที่น่าจะใช่ที่สุด ตัวเลือกนี้กำหนดเวลานับถอยหลัง ตั้งแต่ 3 ถึง 30 วินาที แตะโทรศัพท์ก่อนหมดเวลาเพื่อเลือกเอง</string>
+    <string name="native_driver_selection_timeout_help">ในโหมดอัตโนมัติ เมื่อรายการโทรศัพท์หลักเปิดขึ้น จะนับถอยหลังแล้วเชื่อมต่อกับโทรศัพท์ที่น่าจะใช่ที่สุด ตัวเลือกนี้กำหนดเวลานับถอยหลัง ตั้งแต่ 3 ถึง 30 วินาที แตะโทรศัพท์ก่อนหมดเวลาเพื่อเลือกเอง โหมดถามเสมอไม่มีการนับถอยหลัง</string>
     <string name="switch_driver">สลับโทรศัพท์</string>
     <string name="driver_device_connected">อยู่ในรถ / เชื่อมต่อแล้ว</string>
     <string name="driver_device_paired">จับคู่แล้ว</string>
@@ -2128,4 +2156,14 @@
     <string name="home_action_connect_carplay_usb">ตรวจสอบการเชื่อมต่อ USB</string>
     <string name="carplay_connecting">กำลังเชื่อมต่อ Apple CarPlay…</string>
     <string name="exit_dialog_title_carplay">ออกจาก Apple CarPlay?</string>
+    <string name="mic_preferred_device">อุปกรณ์ไมโครโฟน</string>
+    <string name="mic_preferred_device_help">เลือกอินพุตไมโครโฟนที่ต้องการ (เช่น หูฟัง Bluetooth, ไมค์ USB หรือไมค์ในตัว) หากอุปกรณ์ที่เลือกไม่ได้เชื่อมต่อ Open Headunit จะสลับกลับไปใช้ไมโครโฟนเริ่มต้นของระบบโดยอัตโนมัติ</string>
+    <string name="mic_device_auto">อัตโนมัติ (ค่าเริ่มต้นของระบบ)</string>
+    <string name="mic_device_not_connected">%1$s (ไม่ได้เชื่อมต่อ — ใช้ค่าเริ่มต้น)</string>
+    <string name="mic_device_type_bt_sco">Bluetooth</string>
+    <string name="mic_device_type_bt_le">Bluetooth LE</string>
+    <string name="mic_device_type_usb">USB</string>
+    <string name="mic_device_type_wired">หูฟังแบบมีสาย</string>
+    <string name="mic_device_type_builtin">ในตัว</string>
+    <string name="native_aa_wake_stuck_hint">โทรศัพท์ไม่เชื่อมต่อ และ Android เวอร์ชันนี้ไม่อนุญาตให้แอปรีสตาร์ต Bluetooth เอง หากต้องการปลุกโทรศัพท์ ให้ปิดแล้วเปิด Bluetooth บนโทรศัพท์อีกครั้ง หรือรีสตาร์ต Open Headunit</string>
 </resources>

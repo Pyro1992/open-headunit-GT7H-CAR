@@ -106,6 +106,12 @@
     <string name="current_light_reading">მიმდინარე განათება: %d Lux</string>
     <string name="current_brightness_reading">მიმდინარე სიკაშკაშე: %d / 255</string>
     <string name="enable_fine_lux_control">ზუსტი კონტროლი (0–100 Lux)</string>
+    <string name="light_sensor_hysteresis_title">ჰისტერეზისი</string>
+    <string name="light_sensor_hysteresis_help">ბუფერი ზღვარს ზემოთ დღის რეჟიმში დაბრუნებამდე (აციმციმების თავიდან ასაცილებლად)</string>
+    <string name="light_sensor_hysteresis_hint">დამატებითი სინათლის ბუფერი დღის რეჟიმში დასაბრუნებლად. მაღალი მნიშვნელობები ამცირებს ციმციმს ცვალებად ამინდში.</string>
+    <string name="light_sensor_delay_title">გადართვის დაყოვნება</string>
+    <string name="light_sensor_delay_help">რამდენ ხანს უნდა დარჩეს სინათლე ზღვარს მიღმა გადართვამდე</string>
+    <string name="light_sensor_delay_hint">ლოდინის დრო წამებში დღისა და ღამის რეჟიმებს შორის გადართვამდე.</string>
     <string name="car_signal_calibration_info_format">მიმდინარე car_mode: %1$d. მაპინგი: %2$s.</string>
     <string name="car_signal_mapping_default">0 = დღე, არანულოვანი = ღამე</string>
     <string name="car_signal_mapping_inverted">0 = ღამე, არანულოვანი = დღე</string>
@@ -729,7 +735,11 @@
     <string name="overlay_field_bitrate_summary">მონაცემები, რომელსაც ტელეფონი გაშიფვრის შემდეგ ამ მოწყობილობას უგზავნის, Mbps-ში: ჯამური, ვიდეო და აუდიო.</string>
     <string name="show_performance_overlay">წარმადობის ინდიკატორის ჩვენება</string>
     <string name="overlay_position">წარმადობის ინდიკატორის მდებარეობა</string>
-    <string name="overlay_position_help">აჩვენებს ჩვენებების ველს გამოსახულების ზედა მარცხენა ან ზედა მარჯვენა კუთხეში. გადაიტანეთ, თუ ამ მოწყობილობის ეკრანზე რომელიმე ზოლი ამ კუთხეს ფარავს.</string>
+    <string name="overlay_position_help">აჩვენებს ჩვენებების ველს გამოსახულებაზე: ზემოთ მარცხნივ, ზემოთ მარჯვნივ ან თქვენ მიერ „მორგებული“ ვარიანტით არჩეულ ადგილას. გადაიტანეთ, თუ ამ მოწყობილობის ეკრანზე რომელიმე ზოლი მას ფარავს. ველის გადათრევა შეგიძლიათ გადახედვაში.</string>
+    <string name="overlay_position_custom">მორგებული</string>
+    <string name="overlay_position_custom_value">მორგებული (X %1$d%%, Y %2$d%%)</string>
+    <string name="overlay_position_x">ჰორიზონტალური პოზიცია</string>
+    <string name="overlay_position_y">ვერტიკალური პოზიცია</string>
     <string name="show_performance_overlay_description">პროექციის ზემოთ აჩვენებს FPS-ს, პროცესორის დატვირთვას, ტემპერატურას და კადრის ასაკს.</string>
     <string name="show_performance_overlay_help">Android Auto-ს გამოსახულებაზე აჩვენებს პატარა ველს რეალურ დროში ჩვენებებით, მაგალითად კადრების სიხშირით, პროცესორის დატვირთვითა და ტემპერატურით. გამოიყენეთ იმის გასარკვევად, რატომ არის გამოსახულება ნელი. ჩვენებებს ქვემოთ მოცემულ რიგებში ირჩევთ. ველი მხოლოდ ამ მოწყობილობაზე ჩანს, ტელეფონზე არა.</string>
 
@@ -942,6 +952,11 @@
     <string name="carplay_native_import_corrupt">ფაილი დაზიანებულია ან შეწყვეტილია</string>
     <string name="carplay_native_import_wrong_format">ფაილებს სჭირდება PKCS#7 სერტიფიკატი და დაშიფვრის გარეშე PKCS#8 გასაღები (P-256 ან RSA) DER ან PEM ფორმატში</string>
     <string name="carplay_native_import_no_picker">ამ მოწყობილობას ფაილის ამომრჩევი არ აქვს</string>
+    <string name="carplay_native_import_local_title">აირჩიეთ სერტიფიკატი და გასაღები</string>
+    <string name="carplay_native_import_local_confirm">იმპორტი</string>
+    <string name="carplay_native_import_local_none_selected">აირჩიეთ მინიმუმ ერთი ფაილი</string>
+    <string name="carplay_native_import_other_picker">სხვა ფაილების აპი</string>
+    <string name="carplay_native_import_local_empty">სერტიფიკატის ან გასაღების ფაილები (.pem, .crt, .cer, .key, .der, .p7b, .pk8) ვერ მოიძებნა Download, Documents ან აპის საქაღალდეში.\n\nდააკოპირეთ ფაილები აქ:\n%1$s\n\nდა სცადეთ ხელახლა.</string>
     <!-- Native USB Driver -->
     <string name="use_libusb">USB-ის ნატივი დრაივერის გამოყენება</string>
     <string name="use_libusb_description">libusb-ის გამოყენება კავშირისთვის. გამორთეთ Android-ის სტანდარტული USB API-ის გამოსაყენებლად.</string>
@@ -974,7 +989,7 @@
     <string name="settings_search_clear">ძებნის გასუფთავება</string>
     <string name="settings_search_no_results">„%1$s“-ს არცერთი პარამეტრი არ ემთხვევა.</string>
     <string name="connection_mode">კავშირის რეჟიმი</string>
-    <string name="connection_mode_help">ირჩევს, როგორ უკავშირდება ეს მოწყობილობა ტელეფონს: USB, Wi-Fi, ავტონომიური რეჟიმი ან მათი ნებისმიერი კომბინაცია. მთავარი ეკრანი და პარამეტრები მხოლოდ არჩეული გზების ვარიანტებს აჩვენებს. თუ Wi-Fi არჩეული არ არის, აპი ფონზე უსადენო კავშირს არ იწყებს.</string>
+    <string name="connection_mode_help">ირჩევს, როგორ უკავშირდება ეს მოწყობილობა ტელეფონს: USB, Wi-Fi, ავტონომიური რეჟიმი ან მათი ნებისმიერი კომბინაცია. მთავარი ეკრანი და პარამეტრები მხოლოდ არჩეული გზების ვარიანტებს აჩვენებს. თუ Wi-Fi არჩეული არ არის, აპი ფონზე უსადენო კავშირს არ იწყებს. თუ USB არჩეული არ არის, აპი ჩართულ ტელეფონს თავისით არ აკავშირებს. USB პორტზე მიერთებული უსადენო ადაპტერისთვის საჭიროა USB-ის არჩევა.</string>
     <string name="connection_kind_usb_cable">USB კაბელი (პირდაპირი)</string>
     <string name="connection_kind_usb_wireless_adapter">USB უსადენო ადაპტერი</string>
     <string name="connection_kind_wifi">WiFi</string>
@@ -1067,6 +1082,9 @@
     <string name="dpi_row_auto_format">ავტომატური: %1$d (%2$dx%3$d dp)</string>
     <string name="dpi_row_clamped_format">%1$d, იგზავნება როგორც %2$d (%3$dx%4$d dp)</string>
     <string name="dpi_clamped_note">Android Auto-ს სჭირდება მინიმუმ 748x450 dp ტილო, ამიტომ %1$d DPI იგზავნება როგორც %2$d.</string>
+    <string name="dpi_clamped_note_portrait">პორტრეტულ რეჟიმში Android Auto-ში Google Maps უგულებელყოფს შეხებას 730 dp-ზე ვიწრო ტილოზე, ამიტომ %1$d DPI იგზავნება როგორც %2$d.</string>
+    <string name="dpi_portrait_override_note">იგზავნება როგორც %1$d DPI. პორტრეტში %2$d DPI-ზე მაღლა Android Auto-ში Google Maps შეხებას არ იღებს და რუკის ქვემოთ მედია ბარათი ქრება.</string>
+    <string name="dpi_layout_above_cap">შეხების ზღვარზე მაღლა</string>
     <string name="dpi_floor_override_note">%1$d DPI იგზავნება არჩეული მნიშვნელობით. %2$d DPI-ზე მეტის დროს ტილო Android Auto-სთვის საჭირო 748x450 dp-ზე პატარაა და შეიძლება შემცირებული განლაგება გამოჩნდეს.</string>
     <string name="onb_conn_usb_label">USB (ან ადაპტერი)</string>
     <string name="onb_connection_self_detail">ავტონომიური რეჟიმი უშვებს Android Auto-ს ამ მოწყობილობაზე ტელეფონის დაკავშირების გარეშე.</string>
@@ -1349,6 +1367,7 @@
     <string name="hotspot_band_5ghz">მხოლოდ 5 GHz</string>
     <string name="hotspot_band_24ghz">მხოლოდ 2.4 GHz</string>
     <string name="hotspot_band_hint">ავტომატური რეჟიმი ჯერ 5 GHz-ს ითხოვს და საჭიროების შემთხვევაში 2.4 GHz-ზე გადადის. 2.4 GHz საიმედოა 720p-მდე, ამიტომ 5 GHz მხოლოდ ამაზე მაღალი გარჩევადობისთვის აირჩიეთ.</string>
+    <string name="hotspot_band_source_hint">მხოლოდ 5 GHz ამ მოწყობილობის ჰოტსპოტს იყენებს, რადგან Android აპს არ აძლევს თავის გაშვებული ჰოტსპოტის დიაპაზონის არჩევის უფლებას. მოწყობილობის პარამეტრებში ეს ჰოტსპოტი 5 GHz-ზე დააყენეთ და ქვემოთ მისი სახელი და პაროლი შეიყვანეთ.</string>
     <string name="wifi_direct_band">WiFi Direct-ის დიაპაზონი</string>
     <string name="wifi_direct_band_auto">ავტომატური</string>
     <string name="wifi_direct_band_5ghz">მხოლოდ 5 GHz</string>
@@ -1366,7 +1385,8 @@
     <string name="connection_issue_banner_local_hotspot">ამ მოწყობილობამ საკუთარი ჰოტსპოტი ვერ გაუშვა, ამიტომ თქვენს ტელეფონს დასაკავშირებელი ქსელი არ ჰქონდა. შეეხეთ, რომ ჩაირთოს „სისტემის ჰოტსპოტის გამოყენება“.</string>
     <string name="use_system_hotspot">სისტემის ჰოტსპოტის გამოყენება</string>
     <string name="use_system_hotspot_summary">გამორთულია: აპი საკუთარ ჰოტსპოტს უშვებს და მოწყობა არ სჭირდება.</string>
-    <string name="use_system_hotspot_help">გამორთულია: Android 8-ზე და უფრო ახალ ვერსიაზე აპი საკუთარ ლოკალურ ჰოტსპოტს უშვებს და არაფრის მოწყობა არ არის საჭირო. სახელის, პაროლის, ინტერფეისის, დიაპაზონისა და არხის სტრიქონები მაშინ არაფერს აკეთებს, ამიტომ დამალულია. თქვენი მნიშვნელობები შენახული რჩება. ჩართულია: აპი ამ მოწყობილობის ჰოტსპოტს იყენებს, როგორც ადრე, და სახელის, პაროლისა და ინტერფეისის ხელით დაყენება შეგიძლიათ.</string>
+    <string name="use_system_hotspot_help">გამორთულია: Android 8-ზე და უფრო ახალ ვერსიაზე აპი საკუთარ ლოკალურ ჰოტსპოტს უშვებს და არაფრის მოწყობა არ არის საჭირო. სახელის, პაროლის, ინტერფეისისა და არხის სტრიქონები მაშინ არაფერს აკეთებს, ამიტომ დამალულია. თქვენი მნიშვნელობები შენახული რჩება. ჩართულია: აპი ამ მოწყობილობის ჰოტსპოტს იყენებს, როგორც ადრე, და სახელის, პაროლისა და ინტერფეისის ხელით დაყენება შეგიძლიათ.</string>
+    <string name="connection_issue_banner_wifi_direct_restarts_unit">ამ მოწყობილობაზე Android გადაიტვირთა, სანამ თქვენი ტელეფონი მის WiFi Direct ქსელში იყო. შეეხეთ, რომ ჰოტსპოტი გამოიყენოთ.</string>
     <string name="connection_issue_banner_wifi_direct_refused">ამ მოწყობილობამ თქვენი ტელეფონისთვის WiFi Direct ქსელი ვერ შექმნა. სცადეთ მისი სხვა WiFi ქსელისგან გათიშვა ან შეეხეთ, რომ ჰოტსპოტი გამოიყენოთ.</string>
     <string name="connection_issue_banner_wifi_direct_cycled">სხვა აპი WiFi Direct-ს განუწყვეტლივ თიშავს, ჩვეულებრივ ეს წინასწარ დაყენებული პროექციის აპია, მაგალითად ZLink ან CarLife. გამორთეთ ის ან შეეხეთ, რომ ჰოტსპოტი გამოიყენოთ.</string>
     <string name="connection_issue_banner_hotspot_config">ეს მოწყობილობა აპს თავისი ჰოტსპოტის სახელსა და პაროლს არ გადასცემს. შეეხეთ და შეიყვანეთ ისინი ხელით.</string>
@@ -1447,6 +1467,13 @@
     <string name="audio_stream_settings">აუდიონაკადები</string>
     <string name="audio_stream_settings_description">აირჩიეთ სისტემური ნაკადი, რომელზეც უკრავს Android Auto-ს თითოეული არხი.</string>
     <string name="audio_stream_settings_info">Android Auto ხმას სამ არხზე აგზავნის: მედია, სავიგაციო მითითებები და სისტემური ხმები. თითოეული სისტემური ნაკადით აღწევს მაგნიტოლამდე და არჩეული ნაკადი განსაზღვრავს, ხმის რომელ ღილაკს დაემორჩილება და, ბევრ მაგნიტოლაზე, ჩაირთვება თუ არა მისთვის გამაძლიერებელი. დინამიკის ღილაკით შენახვამდე მოისმინეთ სატესტო სიგნალი ამ ნაკადზე.</string>
+    <string name="audio_routing">აუდიოს მარშრუტიზაცია</string>
+    <string name="audio_routing_summary">როგორ ინიშნება Android Auto-სა და CarPlay-ის აუდიო სისტემისთვის.</string>
+    <string name="audio_routing_auto">ავტომატური</string>
+    <string name="audio_routing_streams">Android-ის ნაკადები</string>
+    <string name="audio_routing_car">მანქანის აუდიოს გამოყენება (Android Automotive)</string>
+    <string name="audio_routing_help">ავტომატური: მანქანის აუდიოს გამოყენება Android Automotive მანქანაში, Android-ის ნაკადები ნებისმიერ სხვა მაგნიტოლაზე.\n\nAndroid-ის ნაკადები: თითოეული არხი უკრავს ქვემოთ არჩეულ ნაკადზე, როგორც ადრე. აირჩიეთ ეს, თუ მანქანის აუდიოს გამოყენებისას ხმა იკარგება.\n\nმანქანის აუდიოს გამოყენება: ხმას ნიშნავს ისე, როგორც მანქანის ჩაშენებული აპები, ასე რომ მითითებები იყენებს ნავიგაციის ხმას და მუსიკას აჩუმებს პაუზის ნაცვლად. აირჩიეთ ეს, თუ თქვენი მაგნიტოლა აუდიოს ასე ანაწილებს, მაგრამ არ ამოიცნობა.</string>
+    <string name="audio_routing_car_hint">მანქანის აუდიოს გამოყენება აქტიურია, ამიტომ ქვემოთ ნაკადის არჩევანი არ მოქმედებს.</string>
     <string name="audio_channel_media">მედია</string>
     <string name="audio_channel_media_description">აპების დაკვრა: მუსიკა, პოდკასტები, რადიო და აუდიოწიგნები. ერთადერთი არხი, რომელიც სტერეოში იგზავნება (48 kHz).</string>
     <string name="audio_channel_media_summary">აპების დაკვრა: მუსიკა, პოდკასტები, რადიო, აუდიოწიგნები. სტერეო, 48 კჰც.</string>
@@ -1497,9 +1524,9 @@
     <string name="native_driver_selection_mode_off">გამორთული</string>
     <string name="native_driver_selection_mode_auto">ავტო</string>
     <string name="native_driver_selection_mode_always">ყოველთვის კითხვა</string>
-    <string name="native_driver_selection_help">ირჩევს, როდის კითხულობს აპი, რომელი ტელეფონი გამოიყენოს. გამორთული: არასოდეს კითხულობს, ხოლო WiFi ღილაკი ყველაზე სავარაუდო ტელეფონს უერთდება. ავტო: კითხულობს მხოლოდ მაშინ, როცა ერთზე მეტი ტელეფონია დაწყვილებული. თუ Bluetooth-ით ერთი ტელეფონია დაკავშირებული ან ერთი ტელეფონია ცნობილი, იყენებს მას. ყოველთვის კითხვა: ყოველ გაშვებაზე კითხულობს, თუ რამდენიმე ტელეფონია დაწყვილებული. სიის გახსნილ მდგომარეობაში არც ერთი ტელეფონი არ უერთდება, სანამ არ აირჩევთ ერთს ან უკუთვლა არ დასრულდება. თუ ორი ტელეფონია დაკავშირებული, ყველაზე სავარაუდოა ტელეფონების სიაში უფრო მაღლა მდგომი.</string>
+    <string name="native_driver_selection_help">ირჩევს, როდის კითხულობს აპი, რომელი ტელეფონი გამოიყენოს. გამორთული: არასოდეს კითხულობს, ხოლო WiFi ღილაკი ყველაზე სავარაუდო ტელეფონს უერთდება. ავტო: კითხულობს მხოლოდ მაშინ, როცა ერთზე მეტი ტელეფონია დაწყვილებული. თუ Bluetooth-ით ერთი ტელეფონია დაკავშირებული ან ერთი ტელეფონია ცნობილი, იყენებს მას. ყოველთვის კითხვა: ყოველ გაშვებაზე კითხულობს, თუნდაც ერთი ტელეფონი იყოს დაწყვილებული, და თქვენს არჩევანს უკუთვლის გარეშე ელოდება. არც ერთი ტელეფონი არ უერთდება, სანამ არ აირჩევთ ერთს. თუ ორი ტელეფონია დაკავშირებული, ყველაზე სავარაუდოა ტელეფონების სიაში უფრო მაღლა მდგომი.</string>
     <string name="native_driver_selection_timeout">ავტო-დაკავშირების ათვლა</string>
-    <string name="native_driver_selection_timeout_help">როცა მძღოლის სია იხსნება, ის უკუთვლას იწყებს და ბოლოს ყველაზე სავარაუდო ტელეფონს უკავშირდება. აქ ადგენთ უკუთვლას 3-დან 30 წამამდე. დასრულებამდე შეეხეთ ტელეფონს, რომ თავად აირჩიოთ.</string>
+    <string name="native_driver_selection_timeout_help">ავტო რეჟიმში, როცა მძღოლის სია იხსნება, ის უკუთვლას იწყებს და ბოლოს ყველაზე სავარაუდო ტელეფონს უკავშირდება. აქ ადგენთ უკუთვლას 3-დან 30 წამამდე. დასრულებამდე შეეხეთ ტელეფონს, რომ თავად აირჩიოთ. „ყოველთვის კითხვა“ რეჟიმში უკუთვლა არ არის.</string>
     <string name="switch_driver">ტელეფონის შეცვლა</string>
     <string name="driver_device_connected">მანქანაში / დაკავშირებული</string>
     <string name="driver_device_paired">დაწყვილებული</string>
@@ -1613,6 +1640,7 @@
     <string name="aa_exit_action_oem_launcher">სისტემურ ლაუნჩერზე დაბრუნება (ჩაკეცვა)</string>
     <string name="aa_exit_action_app_home">აპლიკაციის მთავარზე დაბრუნება</string>
     <string name="aa_exit_action_disconnect">სესიის კავშირის გაწყვეტა</string>
+    <string name="aa_exit_action_dialog">გასვლის დიალოგის ჩვენება</string>
     <string name="logs_copied_to_clipboard">ჟურნალი დაკოპირდა ბუფერში. თუ ის ~250 KB-ზე დიდი იყო, Android-ის ბუფერის ლიმიტის გამო დაკოპირდა მხოლოდ დასაწყისი და დასასრული. სრული ჟურნალი შენახულია აქ:\n%s</string>
     <string name="logs_copy_to_clipboard_failed">ჟურნალის ბუფერში კოპირება ვერ მოხერხდა</string>
     <string name="connecting_driver">Android Auto-ს გაშვება %s-ით</string>
@@ -2060,4 +2088,14 @@
     <string name="home_action_connect_carplay_usb">USB კავშირის შემოწმება</string>
     <string name="carplay_connecting">Apple CarPlay-თან დაკავშირება…</string>
     <string name="exit_dialog_title_carplay">გამოვიდეთ Apple CarPlay-დან?</string>
+    <string name="mic_preferred_device">მიკროფონის მოწყობილობა</string>
+    <string name="mic_preferred_device_help">აირჩიეთ კონკრეტული მიკროფონის შემავალი (მაგ. Bluetooth ყურსასმენი, USB მიკროფონი ან ჩაშენებული მიკროფონი). თუ არჩეული მოწყობილობა არ არის დაკავშირებული, Open Headunit ავტომატურად გადაერთვება სისტემის სტანდარტულ მიკროფონზე.</string>
+    <string name="mic_device_auto">ავტომატური (სისტემის სტანდარტული)</string>
+    <string name="mic_device_not_connected">%1$s (არ არის დაკავშირებული — სტანდარტული)</string>
+    <string name="mic_device_type_bt_sco">Bluetooth</string>
+    <string name="mic_device_type_bt_le">Bluetooth LE</string>
+    <string name="mic_device_type_usb">USB</string>
+    <string name="mic_device_type_wired">სადენიანი ყურსასმენი</string>
+    <string name="mic_device_type_builtin">ჩაშენებული</string>
+    <string name="native_aa_wake_stuck_hint">ტელეფონი ვერ უკავშირდება და Android-ის ეს ვერსია აპს არ აძლევს უფლებას Bluetooth თავად გადატვირთოს. ტელეფონის გასაღვიძებლად გამორთეთ და ისევ ჩართეთ ტელეფონის Bluetooth, ან გადატვირთეთ Open Headunit.</string>
 </resources>

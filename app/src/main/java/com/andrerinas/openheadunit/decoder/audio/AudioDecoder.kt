@@ -27,6 +27,7 @@ class AudioDecoder {
         val registered: (Int, Any) -> Unit = { _, _ -> },
         val retired: (Int, Any) -> Unit = { _, _ -> },
         val canRender: () -> Boolean = { true },
+        val canRenderChannel: ((Int) -> Boolean)? = null,
         val onSessionClosed: () -> Unit = {}
     )
     class PlaybackSession internal constructor(internal val callbacks: PlaybackCallbacks) {
@@ -131,6 +132,22 @@ class AudioDecoder {
         tracks.forEach { it.pauseForIdle(retainPresentation = true) }
     }
 
+    /**
+     * Discard buffered PCM on [channel] (or all channels when null) across a transient focus
+     * interruption (e.g. phone call).
+     */
+    internal fun discardBufferedPcm(
+        session: PlaybackSession = activeSession,
+        channel: Int? = null,
+    ) {
+        val tracks = synchronized(this) {
+            if (!accepts(session)) emptyList()
+            else if (channel != null) listOfNotNull(audioTracks[channel])
+            else audioTracks.values.toList()
+        }
+        tracks.forEach { it.discardBuffered() }
+    }
+
     @Synchronized fun stop(chan: Int, session: PlaybackSession = activeSession) {
         if (!accepts(session)) return
         audioTracks.remove(chan)?.stopPlayback()
@@ -147,6 +164,8 @@ class AudioDecoder {
      * so a shared static-focus output does not inherit the first sink's network reserve.
      * [session] also fences replacement connections: an old setup must not rebuild
      * or register a sink in a newer connection's mixer.
+     * [carUsage] labels the output with a car audio usage instead of [stream] (see
+     * [AudioRoutingPolicy]); null, the default, plays on [stream] as before.
      */
     @Synchronized fun start(
         channel: Int,
@@ -164,7 +183,8 @@ class AudioDecoder {
         isAdts: Boolean = false,
         session: PlaybackSession = activeSession,
         matchingMode: AudioTimeCorrectionMode = AudioTimeCorrectionMode.OHU,
-        duckMediaGain: Float = 0.4f
+        duckMediaGain: Float = 0.4f,
+        carUsage: AudioRoutingPolicy.CarUsage? = null
     ) {
         if (!accepts(session)) return
         // This decoder is reused across connections. Retiring owners must keep their session's
@@ -185,16 +205,21 @@ class AudioDecoder {
             if (staticAudioFocus && mixer == null) {
                 mixer = AudioMixer(stream, attachHwDspEqualizer, preferAAudio = preferAAudio,
                     keepOutputActive = true, duckMediaForSpeech = true, canRender = callbacks.canRender,
-                    matchingMode = matchingMode, duckMediaGain = duckMediaGain)
+                    matchingMode = matchingMode, duckMediaGain = duckMediaGain, carUsage = carUsage)
                     .also { it.start() }
                 createdSharedMixer = true
                 AppLog.i("AudioDecoder: Created shared AudioMixer on channel $channel")
             }
             // Independent instances preserve per-stream routing when static focus is off.
+            val isMediaChannel = channel == com.andrerinas.openheadunit.aap.protocol.Channel.ID_AUD
             sinkMixer = if (staticAudioFocus) checkNotNull(mixer) else {
                 AudioMixer(stream, attachHwDspEqualizer, audioLatencyMultiplier, preferAAudio,
-                    canRender = callbacks.canRender,
-                    onRecoveryActivity = { callbacks.activity(channel, owner) }, matchingMode = matchingMode).also { it.start() }
+                    canRender = {
+                        callbacks.canRender() ||
+                            (!isMediaChannel && callbacks.canRenderChannel?.invoke(channel) == true)
+                    },
+                    onRecoveryActivity = { callbacks.activity(channel, owner) }, matchingMode = matchingMode,
+                    carUsage = carUsage).also { it.start() }
             }
             val track = AudioTrackWrapper(
                 sampleRateInHz = sampleRate,

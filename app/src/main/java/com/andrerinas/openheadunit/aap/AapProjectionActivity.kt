@@ -74,9 +74,9 @@ import com.andrerinas.openheadunit.view.AuxDisplayPresentation
 import com.andrerinas.openheadunit.secondscreen.SecondScreenOutputPolicy
 import com.andrerinas.openheadunit.secondscreen.SecondScreenHub
 import com.andrerinas.openheadunit.decoder.video.AuxDisplayProfilePolicy
-import com.andrerinas.openheadunit.connection.carkey.fyt.FytCallScreen
-import com.andrerinas.openheadunit.connection.carkey.fyt.FytCallScreenPolicy
-import com.andrerinas.openheadunit.connection.self.SelfModeCallRaisePolicy
+import com.andrerinas.openheadunit.phonecall.fyt.FytCallScreen
+import com.andrerinas.openheadunit.app.ProjectionCoverPolicy
+import com.andrerinas.openheadunit.phonecall.CallRaiseController
 import com.andrerinas.openheadunit.connection.usb.UsbSwitchClaim
 import com.andrerinas.openheadunit.connection.usb.UsbDeviceCompat
 import com.andrerinas.openheadunit.connection.projection.ProjectionConnection
@@ -176,14 +176,32 @@ open class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks,
      */
     private var userLeftDeliberately = false
 
-    /** The open call-raise episode, or null when the projection is not covered by a call. */
-    private var callRaiseEpisode: SelfModeCallRaisePolicy.Episode? = null
-
-    /** What the last episode spent, so a call screen that relaunches cannot keep buying more. */
-    private var lastCallRaiseAttempts = 0
-    private var lastCallRaiseAtMs = 0L
-
-    private val callRaiseTick = Runnable { tickCallRaise() }
+    private val callRaise = CallRaiseController(object : CallRaiseController.Host {
+        override fun nowMs() = SystemClock.elapsedRealtime()
+        override fun post(delayMs: Long, task: Runnable) { watchdogHandler.postDelayed(task, delayMs) }
+        override fun cancel(task: Runnable) = watchdogHandler.removeCallbacks(task)
+        override fun audioMode() = audioModeOrNormal()
+        override fun holdsCommunicationMode() = MicRecorder.holdsCommunicationMode
+        override fun selfMode() = isCallRaiseSelfMode()
+        override fun sessionConnected() = commManager.isConnected
+        override fun pipActive() = App.isPiPActive
+        override fun raiseEnabled() = settings.raiseProjectionDuringCall
+        override fun isForeground() = Companion.isForeground
+        override fun userLeft() = userLeftDeliberately
+        override fun interactive() = ScreenPower.isInteractive(this@AapProjectionActivity)
+        override fun keyguardLocked() = ScreenPower.isKeyguardLocked(this@AapProjectionActivity)
+        override fun exitCounts(): Boolean {
+            val appExit = ProjectionCoverPolicy.exitCounts(exitActionAtMs, exitActionCovered, SystemClock.elapsedRealtime())
+            if (appExit) exitActionCovered = true
+            return appExit
+        }
+        override fun callControlVerdict() = AapService.instance?.callControlVerdict() ?: "no service"
+        override fun raiseProjection() = requestProjectionRaise()
+        override fun suppressFytCallScreen() =
+            FytCallScreen.suppress(this@AapProjectionActivity, settings.raiseProjectionDuringCall, Companion.isForeground)
+        override fun restoreFytCallScreen() = FytCallScreen.restore(this@AapProjectionActivity)
+        override fun log(message: String) = AppLog.i(message)
+    })
 
     /**
      * Ken Burns scale animation applied to a static image loading screen.
@@ -491,14 +509,6 @@ open class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks,
             watchdogHandler.postDelayed(appIdReadbackRunnable, MediaKeyReclaimPolicy.APP_ID_READBACK_MS)
         }
     }
-    // The unit forgets the ask at every call end, so it repeats while the projection is in front.
-    private val fytCallScreenRunnable = object : Runnable {
-        override fun run() {
-            if (!FytCallScreen.suppress(this@AapProjectionActivity, settings.raiseProjectionDuringCall, isForeground)) return
-            watchdogHandler.postDelayed(this, FytCallScreenPolicy.REPEAT_MS)
-        }
-    }
-
     private val returnRearmRunnable = Runnable {
         // A kept TextureView can return without a surface callback. Consume the same stop
         // generation here so a later callback cannot grant another recovery cycle.
@@ -1216,6 +1226,7 @@ open class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks,
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        live = java.lang.ref.WeakReference(this)
         ReverseCameraHold.process.noteStart(SystemClock.elapsedRealtime())
         applyShowOverLockScreen()
         applyTurnScreenOn(intent)
@@ -1237,8 +1248,11 @@ open class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks,
 
         setContentView(R.layout.activity_headunit)
 
-        // This screen is not a BaseActivity, so a change of the app theme does not reach it as a
-        // recreate. The own bar color of the theme is applied again right away instead.
+        findViewById<View>(R.id.edge_back_button)?.setOnClickListener {
+            AppLog.i("AapProjectionActivity: edge back button tapped")
+            if (LockedInputPolicy.engaged) requestUnlock() else showExitDialog()
+        }
+
         val appliedThemeVersion = AppThemeManager.themeVersion.value
         AppThemeManager.themeVersion.observe(this) { version ->
             if (version != appliedThemeVersion) window.decorView.post { refreshBarColors() }
@@ -1514,10 +1528,10 @@ open class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks,
         watchdogHandler.removeCallbacks(videoWatchdogRunnable)
         watchdogHandler.removeCallbacks(reconnectingWatchdog)
         watchdogHandler.removeCallbacks(exitRunnable)
-        watchdogHandler.removeCallbacks(fytCallScreenRunnable)
+        callRaise.stopFytRepeat()
         watchdogHandler.removeCallbacks(mediaKeyReclaimRunnable)
         watchdogHandler.removeCallbacks(appIdReadbackRunnable)
-        FytCallScreen.restore(this)
+        callRaise.restoreFytCallScreen()
         TsMainUiAudioChannel.cancel()
         if (isOrientationReceiverRegistered) {
             unregisterReceiver(orientationReceiver)
@@ -1536,7 +1550,7 @@ open class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks,
             isSettingsReceiverRegistered = false
         }
         // After the removeCallbacks above, never before: the tick posts on the same handler.
-        maybeOpenCallRaiseEpisode()
+        callRaise.onCovered()
         ProjectionRaiseGate.onPaused(this, "AapProjectionActivity", userLeftDeliberately)
     }
 
@@ -1588,16 +1602,19 @@ open class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks,
     override fun onResume() {
         super.onResume()
         ProjectionRaiseGate.noteOurScreenInFront()
+        activeActivity = java.lang.ref.WeakReference(this)
         isForeground = true
         userLeftDeliberately = false
         userMovedToHome = false
         coveredByOtherApp = false
+        // Only an exit that already covered us ends here: a queued raise's resume must not drop a newer exit.
+        if (exitActionCovered) { exitActionAtMs = 0L; exitActionCovered = false }
         // Again here: the setting may have changed in the settings screen.
         applyShowOverLockScreen()
         refreshLockedInput("resume")
         keyBindingSnapshot.reload()
         armIdleRelock()
-        closeCallRaiseEpisode("the projection is back in front")
+        callRaise.close("the projection is back in front")
         AppLog.i("AapProjectionActivity: onResume")
         applyOverlaySettings()
         // Coming back from the stock car screen on a Tengshi unit leaves the speakers on the car.
@@ -1624,8 +1641,7 @@ open class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks,
         watchdogHandler.postDelayed(watchdogRunnable, 2000)
         watchdogHandler.postDelayed(videoWatchdogRunnable, 3000)
         watchdogHandler.postDelayed(reconnectingWatchdog, 5000)
-        watchdogHandler.removeCallbacks(fytCallScreenRunnable)
-        watchdogHandler.post(fytCallScreenRunnable)
+        callRaise.startFytRepeat()
 
 
         if (!isKeyEventReceiverRegistered) {
@@ -2497,6 +2513,11 @@ open class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks,
         startActivity(startMain)
     }
 
+    override fun onMultiWindowModeChanged(isInMultiWindowMode: Boolean, newConfig: android.content.res.Configuration) {
+        super.onMultiWindowModeChanged(isInMultiWindowMode, newConfig)
+        scheduleShapeCheck()
+    }
+
     override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: android.content.res.Configuration) {
         super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
         App.isPiPActive = isInPictureInPictureMode
@@ -2510,103 +2531,6 @@ open class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks,
             performanceOverlay.setVisible(settings.showPerformanceOverlay)
             setFullscreen()
         }
-    }
-
-    /**
-     * Opens a call-raise episode when something covers the projection, in Self Mode or on any
-     * connected session. The audio mode is the first observation, not a condition, because the
-     * call screen covers us before the call registers.
-     */
-    private fun maybeOpenCallRaiseEpisode(fromModeChange: Boolean = false) {
-        if (!fromModeChange) closeCallRaiseEpisode("covered again")
-
-        val verdict = SelfModeCallRaisePolicy.coverVerdict(
-            userLeft = userLeftDeliberately,
-            selfMode = isCallRaiseSelfMode(),
-            sessionConnected = commManager.isConnected,
-            pipActive = App.isPiPActive,
-            enabled = settings.raiseProjectionDuringCall,
-            episodeOpen = callRaiseEpisode != null,
-        )
-        if (verdict != SelfModeCallRaisePolicy.CoverVerdict.OPEN) {
-            // Every cover accounts for itself, or a raise that never happens leaves nothing to read
-            // in the log. A later look at the same cover has nothing new to say.
-            if (!fromModeChange) {
-                AppLog.i("AapProjectionActivity: leaving this cover alone - ${verdict.reason}")
-            }
-            return
-        }
-
-        val audioMode = audioModeOrNormal()
-        val callActive = SelfModeCallRaisePolicy.isCallMode(
-            audioMode, MicRecorder.holdsCommunicationMode, isCallRaiseSelfMode()
-        )
-        val nowMs = SystemClock.elapsedRealtime()
-        val carried = SelfModeCallRaisePolicy.carriedAttempts(lastCallRaiseAttempts, lastCallRaiseAtMs, nowMs)
-        val what = if (callActive) "covered during a call" else "covered, watching for a call"
-        AppLog.i("AapProjectionActivity: $what (audioMode=$audioMode, $carried attempts already spent)")
-        callRaiseEpisode = SelfModeCallRaisePolicy.Episode(
-            startedAtMs = nowMs,
-            sawCallActive = callActive,
-            attempts = carried,
-            lastAttemptAtMs = if (carried > 0) lastCallRaiseAtMs else 0L,
-        )
-        watchdogHandler.postDelayed(callRaiseTick, SelfModeCallRaisePolicy.TICK_MS)
-    }
-
-    /**
-     * Ends an open episode. The reason is logged only when there was one, because a successful raise
-     * ends the episode from onResume before the tick that would otherwise have reported it can run.
-     */
-    private fun closeCallRaiseEpisode(reason: String) {
-        if (callRaiseEpisode != null) {
-            AppLog.i("AapProjectionActivity: call raise finished - $reason")
-        }
-        callRaiseEpisode = null
-        watchdogHandler.removeCallbacks(callRaiseTick)
-    }
-
-    private fun tickCallRaise() {
-        val episode = callRaiseEpisode ?: return
-        val nowMs = SystemClock.elapsedRealtime()
-        val selfMode = isCallRaiseSelfMode()
-        val sessionConnected = commManager.isConnected
-        val callActive = SelfModeCallRaisePolicy.isCallMode(
-            audioModeOrNormal(), MicRecorder.holdsCommunicationMode, selfMode
-        )
-        val observed = SelfModeCallRaisePolicy.observe(episode, nowMs, callActive)
-        val action = SelfModeCallRaisePolicy.decide(
-            nowMs = nowMs,
-            episode = observed,
-            callActive = callActive,
-            isForeground = isForeground,
-            pipActive = App.isPiPActive,
-            selfMode = selfMode,
-            sessionConnected = sessionConnected,
-        )
-        val reason = SelfModeCallRaisePolicy.describe(
-            action, observed, callActive, isForeground,
-            SelfModeCallRaisePolicy.sessionEnded(selfMode, sessionConnected),
-        )
-
-        val next = when (action) {
-            SelfModeCallRaisePolicy.Action.DONE -> {
-                AppLog.i("AapProjectionActivity: call raise finished - $reason")
-                callRaiseEpisode = null
-                return
-            }
-            SelfModeCallRaisePolicy.Action.RAISE -> {
-                AppLog.i("AapProjectionActivity: raising the projection - $reason")
-                requestProjectionRaise()
-                SelfModeCallRaisePolicy.onRaised(observed, nowMs, callActive).also {
-                    lastCallRaiseAttempts = it.attempts
-                    lastCallRaiseAtMs = nowMs
-                }
-            }
-            SelfModeCallRaisePolicy.Action.WAIT -> observed
-        }
-        callRaiseEpisode = next
-        watchdogHandler.postDelayed(callRaiseTick, SelfModeCallRaisePolicy.nextTickDelayMs(next))
     }
 
     private fun isCallRaiseSelfMode(): Boolean = AapService.instance?.isSelfModeActive() == true
@@ -2635,10 +2559,7 @@ open class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks,
 
     private fun registerAudioModeListener() {
         audioModeWatcher = AudioModeWatcher.start(this) { mode ->
-            val callish = SelfModeCallRaisePolicy.isCallish(
-                mode, MicRecorder.holdsCommunicationMode, isCallRaiseSelfMode()
-            )
-            if (!isForeground && callish) maybeOpenCallRaiseEpisode(fromModeChange = true)
+            callRaise.onAudioModeChanged(mode)
         }
     }
 
@@ -3028,6 +2949,7 @@ open class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks,
                 activityEnding = isFinishing || isChangingConfigurations,
                 pipActive = App.isPiPActive,
                 focusCycleInFlight = focusCycleGainPending,
+                userMovedToHome = userMovedToHome,
             )
         ) {
             commManager.send(VideoFocusEvent(gain = false, unsolicited = false))
@@ -3321,6 +3243,7 @@ open class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks,
     }
 
     override fun onDestroy() {
+        if (live?.get() === this) live = null
         clearTwoFingerTracking()
         // TextureView/GLES destruction can arrive after this activity removes its callback.
         // Stop our target now, while it is still valid, without touching a replacement owner.
@@ -3337,7 +3260,7 @@ open class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks,
         HeadUnitScreenConfig.onMarginsDiverged = null
         HeadUnitScreenConfig.onFallbackAdopted = null
         HeadUnitScreenConfig.clearAnnouncedMargins()
-        closeCallRaiseEpisode("the projection is going away")
+        callRaise.close("the projection is going away")
         unregisterAudioModeListener()
         if (isFinishReceiverRegistered) {
             unregisterReceiver(finishReceiver)
@@ -3395,6 +3318,22 @@ open class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks,
         const val EXTRA_EXPECT_SESSION = "expect_session"
         const val EXTRA_TURN_SCREEN_ON = "turn_screen_on"
         @Volatile var isForeground = false
+        @Volatile private var exitActionAtMs = 0L
+        @Volatile private var exitActionCovered = false
+        @Volatile private var live: java.lang.ref.WeakReference<AapProjectionActivity>? = null
+
+        /** An exit from outside the activity fires no onUserLeaveHint: mark the leave before it starts. Returns the old mark. */
+        private fun noteExitAction(): Long = exitActionAtMs.also { exitActionAtMs = SystemClock.elapsedRealtime() }
+
+        /** The exit went out: close an open episode on the main thread, where it ticks. */
+        private fun closeEpisodeForExit() {
+            val activity = live?.get() ?: return
+            activity.watchdogHandler.post {
+                // An open episode means the projection is covered, so no onPause marks this exit: mark it here.
+                if (activity.callRaise.isEpisodeOpen) exitActionCovered = true
+                activity.callRaise.close(ProjectionCoverPolicy.CoverVerdict.APP_EXIT.reason)
+            }
+        }
 
         /**
          * Optional one-shot override for the loading-screen status text. Set by
@@ -3422,6 +3361,21 @@ open class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks,
                 AapProjectionActivity::class.java
             }
 
+        @Volatile private var activeActivity: java.lang.ref.WeakReference<AapProjectionActivity>? = null
+
+        fun requestExitDialog(context: Context) {
+            val activity = activeActivity?.get()
+            if (activity != null && !ActivityState.isGone(activity)) {
+                activity.runOnUiThread {
+                    if (!ActivityState.isGone(activity)) {
+                        activity.showExitDialog()
+                    }
+                }
+            } else {
+                returnToAppHome(context)
+            }
+        }
+
         fun intent(context: Context): Intent {
             val aapIntent = Intent(context, projectionClass(context))
             aapIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -3431,13 +3385,16 @@ open class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks,
         fun minimizeToHome(context: Context) {
             userMovedToHome = true
             coveredByOtherApp = false
+            val before = noteExitAction()
             try {
                 val homeIntent = Intent(Intent.ACTION_MAIN).apply {
                     addCategory(Intent.CATEGORY_HOME)
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 }
                 context.startActivity(homeIntent)
+                closeEpisodeForExit()
             } catch (e: Exception) {
+                exitActionAtMs = before
                 AppLog.w("[AapProjectionActivity] minimizeToHome failed: ${e.message}")
             }
         }
@@ -3445,12 +3402,15 @@ open class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks,
         fun returnToAppHome(context: Context) {
             userMovedToHome = true
             coveredByOtherApp = false
+            val before = noteExitAction()
             try {
                 val mainIntent = Intent(context, MainActivity::class.java).apply {
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP)
                 }
                 context.startActivity(mainIntent)
+                closeEpisodeForExit()
             } catch (e: Exception) {
+                exitActionAtMs = before
                 AppLog.w("[AapProjectionActivity] returnToAppHome failed: ${e.message}")
             }
         }
@@ -3474,19 +3434,23 @@ open class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks,
     /** Ends a session whose window settled in the other shape, so it lands again drawn in that one. */
     private fun redrawIfTurned() {
         val negotiated = HeadUnitScreenConfig.announcedShape()
-        val window = when (resources.configuration.orientation) {
+        val multiWindow = HeadUnitScreenConfig.isSplitOrFreeform(this)
+        val window = when (SystemUI.windowOrientation(findViewById(R.id.container), multiWindow)) {
             android.content.res.Configuration.ORIENTATION_LANDSCAPE -> ScreenOrientationPolicy.Normalisation.LANDSCAPE
             android.content.res.Configuration.ORIENTATION_PORTRAIT -> ScreenOrientationPolicy.Normalisation.PORTRAIT
             else -> null
         }
         val connected = commManager.isConnected
         val ours = HeadUnitScreenConfig.readingDescribesProjection(this)
-        if (!connected || !ScreenOrientationPolicy.redrawsSession(negotiated, window, ours, shapeRedrawnFor)) {
+        val setting = ScreenOrientationPolicy.effective(
+            settings.screenOrientation, Build.VERSION.SDK_INT, resources.configuration.smallestScreenWidthDp, multiWindow
+        )
+        if (!connected || !ScreenOrientationPolicy.redrawsSession(setting, negotiated, window, ours, shapeRedrawnFor)) {
             // Only when the two disagree: the same shape is the common case and has nothing to say.
             if (window != null && window != negotiated) {
                 AppLog.i(
                     "[AapProjectionActivity] The window is $window and the stream ${negotiated ?: "unknown"}, " +
-                        "not redrawing: connected=$connected, our window=$ours, already redrawn for ${shapeRedrawnFor ?: "nothing"}."
+                        "not redrawing: setting=${settings.screenOrientation} (effective $setting), multiWindow=$multiWindow, connected=$connected, our window=$ours, already redrawn for ${shapeRedrawnFor ?: "nothing"}."
                 )
             }
             return

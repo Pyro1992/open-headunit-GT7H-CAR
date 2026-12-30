@@ -13,8 +13,6 @@
     <string name="fork_gps_diag_value">Live status, source, timestamps</string>
     <string name="fork_exit_kill_title">Exit closes the app completely</string>
     <string name="fork_exit_kill_summary">Ends the whole app process; the next start is a fresh one.</string>
-    <string name="fork_zbt_keep_watching_title">Zlink BT: restart Android Auto on reconnect</string>
-    <string name="fork_zbt_keep_watching_summary">Reconnecting the phone in the Bluetooth app starts Android Auto again.</string>
     <string name="fork_video_keep_decoder_title">Keep video running in the background</string>
     <string name="fork_video_keep_decoder_summary">Switching back from another app shows the picture at once.</string>
     <string name="fork_log_capture_running">Log capture running</string>

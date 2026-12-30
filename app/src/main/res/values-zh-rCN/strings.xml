@@ -104,6 +104,12 @@
     <string name="threshold_brightness_hint">当屏幕亮度低于此值时启用深色模式。Android 报告的亮度范围为 0–255，但实际范围可能因设备而异。您可能需要多次尝试，才能找到适合您设备的阈值。</string>
     <string name="current_light_reading">当前光线：%d Lux</string>
     <string name="enable_fine_lux_control">精细控制（0–100 Lux）</string>
+    <string name="light_sensor_hysteresis_title">迟滞范围</string>
+    <string name="light_sensor_hysteresis_help">切换回日间模式前高于阈值的缓冲（防止频繁闪烁）</string>
+    <string name="light_sensor_hysteresis_hint">返回日间模式所需的额外亮度缓冲。数值越高，阴天或光线变化时越不易闪烁。</string>
+    <string name="light_sensor_delay_title">切换延迟</string>
+    <string name="light_sensor_delay_help">光线超过阈值后需要保持多久才切换</string>
+    <string name="light_sensor_delay_hint">在日间模式与夜间模式之间切换前的等待时间（秒）。</string>
     <string name="car_signal_calibration_info_format">当前 car_mode：%1$d。映射：%2$s。</string>
     <string name="car_signal_mapping_default">0 = 白天，非 0 = 夜间</string>
     <string name="car_signal_mapping_inverted">0 = 夜间，非 0 = 白天</string>
@@ -670,7 +676,11 @@
     <string name="performance_overlay_no_lines">无行</string>
     <string name="show_performance_overlay">显示性能浮层</string>
     <string name="overlay_position">性能浮层位置</string>
-    <string name="overlay_position_help">把读数框放在画面的左上角或右上角。如果本机屏幕上的栏遮住了该角，请移动它。</string>
+    <string name="overlay_position_help">把读数框放在画面上：左上角、右上角，或通过“自定义”选择的位置。如果本机屏幕上的栏遮住了它，请移动它。你可以在预览中拖动读数框。</string>
+    <string name="overlay_position_custom">自定义</string>
+    <string name="overlay_position_custom_value">自定义 (X %1$d%%, Y %2$d%%)</string>
+    <string name="overlay_position_x">水平位置</string>
+    <string name="overlay_position_y">垂直位置</string>
     <string name="overlay_permission_required">自动启动需要“显示在其他应用的上层”权限</string>
     <string name="usb_access_needed">Open Headunit 无权访问此 USB 设备。请按 USB 以允许。如果因此打开了其他应用，请在 Android 设置中清除该应用的 USB 默认设置。</string>
     <string name="usb_permission_denied">USB 权限被拒绝。请允许 USB 访问，以便自动连接。</string>
@@ -914,6 +924,11 @@
     <string name="carplay_native_import_corrupt">文件已损坏或不完整</string>
     <string name="carplay_native_import_wrong_format">文件需要包含 PKCS#7 证书和未加密的 PKCS#8 密钥(P-256 或 RSA),格式为 DER 或 PEM</string>
     <string name="carplay_native_import_no_picker">此设备没有文件选择器</string>
+    <string name="carplay_native_import_local_title">选择证书和密钥</string>
+    <string name="carplay_native_import_local_confirm">导入</string>
+    <string name="carplay_native_import_local_none_selected">请至少选择一个文件</string>
+    <string name="carplay_native_import_other_picker">其他文件应用</string>
+    <string name="carplay_native_import_local_empty">在下载、文档或应用文件夹中未找到证书或密钥文件（.pem、.crt、.cer、.key、.der、.p7b, .pk8）。\n\n请将文件复制到：\n%1$s\n\n然后重试。</string>
 
     <!-- Brightness, quick settings, key back, backup, wireless helper QR -->
     <string name="current_brightness_reading">当前亮度：%d / 255</string>
@@ -1044,7 +1059,7 @@
     <string name="settings_search_clear">清除搜索</string>
     <string name="settings_search_no_results">没有与“%1$s”匹配的设置。</string>
     <string name="connection_mode">连接方式</string>
-    <string name="connection_mode_help">选择本机连接手机的方式：USB、Wi-Fi、独立模式，或任意组合。主屏幕和设置只会显示您所选方式的选项。如果未选择 Wi-Fi，应用不会在后台启动无线连接。</string>
+    <string name="connection_mode_help">选择本机连接手机的方式：USB、Wi-Fi、独立模式，或任意组合。主屏幕和设置只会显示您所选方式的选项。如果未选择 Wi-Fi，应用不会在后台启动无线连接。如果未选择 USB，应用不会自动连接已插入的手机。接在 USB 端口上的无线适配器需要选择 USB。</string>
     <string name="connection_kind_usb_cable">USB 线缆（直连）</string>
     <string name="connection_kind_usb_wireless_adapter">USB 无线适配器</string>
     <string name="connection_kind_wifi">WiFi</string>
@@ -1139,6 +1154,9 @@
     <string name="dpi_row_auto_format">自动：%1$d（%2$dx%3$d dp）</string>
     <string name="dpi_row_clamped_format">%1$d，作为 %2$d 发送（%3$dx%4$d dp）</string>
     <string name="dpi_clamped_note">Android Auto 需要至少 748x450 dp 的画布，因此 %1$d DPI 会作为 %2$d 发送。</string>
+    <string name="dpi_clamped_note_portrait">竖屏时，Android Auto 中的 Google Maps 会忽略宽度小于 730 dp 的画布上的触控，因此 %1$d DPI 会作为 %2$d 发送。</string>
+    <string name="dpi_portrait_override_note">将以 %1$d DPI 发送。竖屏下超过 %2$d DPI 时，Android Auto 上的 Google 地图不响应触摸，地图下方的媒体卡片也会消失。</string>
+    <string name="dpi_layout_above_cap">超出触摸上限</string>
     <string name="dpi_floor_override_note">%1$d DPI 会按所选值发送。超过 %2$d DPI 后，画布会小于 Android Auto 所需的 748x450 dp，可能会显示精简布局。</string>
     <string name="connection_kind_all">全部</string>
     <string name="onb_connection_all_detail">同时显示 USB 和 WiFi 设置。</string>
@@ -1364,6 +1382,7 @@
     <string name="hotspot_band_5ghz">仅 5 GHz</string>
     <string name="hotspot_band_24ghz">仅 2.4 GHz</string>
     <string name="hotspot_band_hint">“自动”会先请求 5 GHz，不可用时回退到 2.4 GHz。2.4 GHz 在 720p 及以下可稳定运行，因此仅在高于 720p 时才选择“仅 5 GHz”。</string>
+    <string name="hotspot_band_source_hint">“仅 5 GHz”会使用本机自己的热点，因为 Android 不允许应用为自己启动的热点选择频段。请在本机设置中将该热点设为 5 GHz，并在下方填写其名称和密码。</string>
     <string name="wifi_direct_band">Wi-Fi Direct 频段</string>
     <string name="wifi_direct_band_auto">自动</string>
     <string name="wifi_direct_band_5ghz">仅 5 GHz</string>
@@ -1381,7 +1400,8 @@
     <string name="connection_issue_banner_local_hotspot">本机无法启动自己的热点，手机没有可加入的网络。点按即可开启“使用系统热点”。</string>
     <string name="use_system_hotspot">使用系统热点</string>
     <string name="use_system_hotspot_summary">已关闭：应用启动自己的热点，无需设置。</string>
-    <string name="use_system_hotspot_help">已关闭：在 Android 8 及更高版本上，应用会启动自己的本地热点，无需任何设置。此时名称、密码、接口、频段和信道这几行不起作用，因此已隐藏。您已填的值仍会保留。已开启：应用像以前一样使用本机的热点，您可以手动设置名称、密码和接口。</string>
+    <string name="use_system_hotspot_help">已关闭：在 Android 8 及更高版本上，应用会启动自己的本地热点，无需任何设置。此时名称、密码、接口和信道这几行不起作用，因此已隐藏。您已填的值仍会保留。已开启：应用像以前一样使用本机的热点，您可以手动设置名称、密码和接口。</string>
+    <string name="connection_issue_banner_wifi_direct_restarts_unit">本机的 Android 在手机连接其 Wi-Fi Direct 网络时重启了。点按改用本机热点。</string>
     <string name="connection_issue_banner_wifi_direct_refused">本机无法为手机创建 Wi-Fi Direct 网络。请尝试让本机断开其他 WLAN，或点按改用本机热点。</string>
     <string name="connection_issue_banner_wifi_direct_cycled">另一个应用不断关闭 Wi-Fi Direct，通常是预装的投屏应用，如 ZLink 或 CarLife。请停用该应用，或点按改用热点。</string>
     <string name="connection_issue_banner_hotspot_config">本机不向应用提供其热点名称和密码。点按即可手动输入。</string>
@@ -1462,6 +1482,13 @@
     <string name="audio_stream_settings">音频流</string>
     <string name="audio_stream_settings_description">选择每个 Android Auto 通道使用哪个系统流播放。</string>
     <string name="audio_stream_settings_info">Android Auto 通过媒体、导航语音和系统提示音三个通道传送音频。每个通道都会以某个系统流交给车机，所选的流决定它跟随哪个音量键，在许多车机上还决定功放是否会为它取消静音。保存前，可点按喇叭按钮在该流上播放测试音。</string>
+    <string name="audio_routing">音频路由</string>
+    <string name="audio_routing_summary">Android Auto 和 CarPlay 音频如何向系统标记。</string>
+    <string name="audio_routing_auto">自动</string>
+    <string name="audio_routing_streams">Android 音频流</string>
+    <string name="audio_routing_car">车载音频用途（Android Automotive）</string>
+    <string name="audio_routing_help">自动：在 Android Automotive 汽车上使用车载音频用途，在其他任何主机上使用 Android 音频流。\n\nAndroid 音频流：每个声道照旧在下方所选的音频流上播放。如果使用车载音频用途时声音消失，请选择此项。\n\n车载音频用途：像车辆内置应用一样标记声音，使导航语音使用导航音量，并降低音乐音量而不是暂停音乐。如果您的主机以这种方式路由音频但未被检测到，请选择此项。</string>
+    <string name="audio_routing_car_hint">车载音频用途正在使用，因此下方的音频流选项不适用。</string>
     <string name="audio_channel_media">媒体</string>
     <string name="audio_channel_media_description">应用播放：音乐、播客、广播和有声书。唯一以立体声（48 kHz）传送的通道。</string>
     <string name="audio_channel_media_summary">应用播放：音乐、播客、广播、有声书。立体声，48 kHz。</string>
@@ -1512,9 +1539,9 @@
     <string name="native_driver_selection_mode_off">已停用</string>
     <string name="native_driver_selection_mode_auto">自动</string>
     <string name="native_driver_selection_mode_always">每次询问</string>
-    <string name="native_driver_selection_help">选择应用何时询问使用哪部手机。已停用：从不询问，WiFi 按钮会连接最可能的手机。自动：仅当有多部手机已配对时才询问。如果只有一部手机通过蓝牙连接，或只知道一部手机，应用使用该手机。每次询问：有多部手机已配对时，应用每次启动都询问。列表打开期间，在你选择手机或倒计时结束前，没有手机会连接。如果有两部手机已连接，最可能的是手机列表中靠前的一部。</string>
+    <string name="native_driver_selection_help">选择应用何时询问使用哪部手机。已停用：从不询问，WiFi 按钮会连接最可能的手机。自动：仅当有多部手机已配对时才询问。如果只有一部手机通过蓝牙连接，或只知道一部手机，应用使用该手机。每次询问：即使只有一部手机已配对，应用每次启动也会询问，并且不倒计时，等待你选择。在你选择手机前，没有手机会连接。如果有两部手机已连接，最可能的是手机列表中靠前的一部。</string>
     <string name="native_driver_selection_timeout">自动连接倒计时</string>
-    <string name="native_driver_selection_timeout_help">主控手机列表打开后会倒计时，然后连接最可能的手机。此项设置倒计时，范围为 3 到 30 秒。在结束前点按某部手机即可自行选择。</string>
+    <string name="native_driver_selection_timeout_help">在“自动”模式下，主控手机列表打开后会倒计时，然后连接最可能的手机。此项设置倒计时，范围为 3 到 30 秒。在结束前点按某部手机即可自行选择。“每次询问”模式没有倒计时。</string>
     <string name="switch_driver">切换手机</string>
     <string name="driver_device_connected">车内 / 已连接</string>
     <string name="driver_device_paired">已配对</string>
@@ -1628,6 +1655,7 @@
     <string name="aa_exit_action_oem_launcher">返回原厂主屏幕（最小化）</string>
     <string name="aa_exit_action_app_home">返回应用主页</string>
     <string name="aa_exit_action_disconnect">断开连接</string>
+    <string name="aa_exit_action_dialog">显示退出对话框</string>
     <string name="logs_copied_to_clipboard">日志已复制到剪贴板。如果日志大于约 250 KB，为了不超过 Android 剪贴板的限制，只复制了开头和结尾部分。完整日志保存在：\n%s</string>
     <string name="logs_copy_to_clipboard_failed">无法将日志复制到剪贴板</string>
     <string name="connecting_driver">正在通过 %s 启动 Android Auto</string>
@@ -2077,4 +2105,14 @@
     <string name="home_action_connect_carplay_usb">检查 USB 连接</string>
     <string name="carplay_connecting">正在连接 Apple CarPlay…</string>
     <string name="exit_dialog_title_carplay">退出 Apple CarPlay？</string>
+    <string name="mic_preferred_device">麦克风设备</string>
+    <string name="mic_preferred_device_help">选择指定的麦克风输入设备（如蓝牙耳机、USB 麦克风或内置麦克风）。如果所选设备未连接，Open Headunit 会自动回退到系统默认麦克风。</string>
+    <string name="mic_device_auto">自动（系统默认）</string>
+    <string name="mic_device_not_connected">%1$s（未连接 — 使用默认）</string>
+    <string name="mic_device_type_bt_sco">蓝牙</string>
+    <string name="mic_device_type_bt_le">低功耗蓝牙</string>
+    <string name="mic_device_type_usb">USB</string>
+    <string name="mic_device_type_wired">有线耳机</string>
+    <string name="mic_device_type_builtin">内置</string>
+    <string name="native_aa_wake_stuck_hint">手机无法连接，且此 Android 版本不允许应用自行重启蓝牙。要唤醒手机，请将手机蓝牙关闭后再重新打开，或重启 Open Headunit。</string>
 </resources>

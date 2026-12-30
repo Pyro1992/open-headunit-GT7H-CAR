@@ -99,7 +99,8 @@ object ExternalBtTransportPolicy {
         // already measured ZBT route, but do not probe another daemon just to prefer it over a
         // service we can use. HCT still verifies each fresh AA carrier before sending credentials.
         hctServiceAvailable -> Route.HCT
-        // Only a socket that accepted a connect counts; a file that exists proves nothing.
+        // ZJ requires an accepted connect; Suding verifies its live control PTY plus writable
+        // socket without dialing goc_rfcom (see SudingPolicy). A file alone proves nothing.
         discovery.decision.available && zjSocketConnects == true -> Route.ZJ_SOCKET
         discovery.decision.available && sudingSocketConnects == true -> Route.SUDING
         !discovery.decision.available -> Route.NORMAL
@@ -195,9 +196,13 @@ object ExternalBtTransportPolicy {
         route == Route.ZBT || route == Route.BLINK || route == Route.HCT ||
             route == Route.ZJ_SOCKET || route == Route.SUDING
 
-    /** BLINK, HCT, the ZJ socket and Suding rearm through their module, never through Android RFCOMM. */
+    /**
+     * BLINK, HCT, ZBT, the ZJ socket and Suding rearm through their module, never through Android
+     * RFCOMM. ZBT included: its phone is bonded to the module, so a listener on the Android radio
+     * after a session is never reached, while the carrier keeps watching the vendor daemon.
+     */
     fun rearmsWithoutAndroidRadio(route: Route): Boolean =
-        route == Route.BLINK || route == Route.HCT || route == Route.ZJ_SOCKET || route == Route.SUDING
+        route == Route.BLINK || route == Route.ZBT || route == Route.HCT || route == Route.ZJ_SOCKET || route == Route.SUDING
 
     /** The switches [route] reads, plus the ESP32 relay's, which overrides them all. */
     data class RouteSwitches(

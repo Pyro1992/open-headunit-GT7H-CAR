@@ -110,7 +110,9 @@ class OnboardingActivity : BaseActivity() {
     private var launcherRequestPending = false
 
     private var selectedSize = SystemOptimizer.DisplaySizePreset.STANDARD_9_10
+    private var configPortrait = false
     private var selectedPortrait = false
+    private var orientChoice = OnboardingDisplayPolicy.OrientationChoice.LANDSCAPE
     private var dpiPicker: com.andrerinas.openheadunit.view.DpiLayoutPickerView? = null
     private var carPlayDpiPicker: com.andrerinas.openheadunit.view.CarPlayDpiPickerView? = null
 
@@ -147,6 +149,14 @@ class OnboardingActivity : BaseActivity() {
     private val carPlayIdentityLauncher = registerForActivityResult(OpenAnyFiles()) { uris ->
         if (uris.isNotEmpty()) importCarPlayIdentity(uris)
     }
+    private val carPlayIdentityGetContentLauncher = registerForActivityResult(OpenAnyFiles(forceGetContent = true)) { uris ->
+        if (uris.isNotEmpty()) importCarPlayIdentity(uris)
+    }
+    private val carPlayIdentityStorageLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { _ ->
+        openLocalCarPlayIdentityPicker()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -176,7 +186,10 @@ class OnboardingActivity : BaseActivity() {
 
         applyCompactChrome()
 
-        selectedPortrait = resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT
+        // No configChanges: a rotation recreates the activity, so this read stays current.
+        configPortrait = resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT
+        orientChoice = OnboardingDisplayPolicy.initialOrientation(isUpgrader(), settings.screenOrientation, configPortrait)
+        selectedPortrait = orientChoice.isPortrait(configPortrait)
         selectedSize = OnboardingDisplayPolicy.initialPreset(settings.displaySizePreset, estimateSizePreset())
 
         buildStepperDots()
@@ -466,13 +479,7 @@ class OnboardingActivity : BaseActivity() {
             val storable = com.andrerinas.openheadunit.connection.carplaynative.CarPlayIdentityFile.storable(this@OnboardingActivity)
             isEnabled = storable
             setOnClickListener {
-                if (storable) {
-                    try {
-                        carPlayIdentityLauncher.launch("*/*")
-                    } catch (_: android.content.ActivityNotFoundException) {
-                        ToastUtils.showToast(this@OnboardingActivity, R.string.carplay_native_import_no_picker, Toast.LENGTH_LONG, force = true)
-                    }
-                }
+                if (storable) launchCarPlayIdentityPicker()
             }
         }
         updateCarPlayStep()
@@ -492,10 +499,19 @@ class OnboardingActivity : BaseActivity() {
             followSizeWithPicker()
         }
         val orientGroup = findViewById<MaterialButtonToggleGroup>(R.id.onb_orient_group)
-        orientGroup.check(if (selectedPortrait) R.id.onb_orient_port else R.id.onb_orient_land)
+        orientGroup.check(when (orientChoice) {
+            OnboardingDisplayPolicy.OrientationChoice.PORTRAIT -> R.id.onb_orient_port
+            OnboardingDisplayPolicy.OrientationChoice.SYSTEM -> R.id.onb_orient_system
+            else -> R.id.onb_orient_land
+        })
         orientGroup.addOnButtonCheckedListener { _, id, checked ->
             if (!checked) return@addOnButtonCheckedListener
-            selectedPortrait = id == R.id.onb_orient_port
+            orientChoice = when (id) {
+                R.id.onb_orient_port -> OnboardingDisplayPolicy.OrientationChoice.PORTRAIT
+                R.id.onb_orient_system -> OnboardingDisplayPolicy.OrientationChoice.SYSTEM
+                else -> OnboardingDisplayPolicy.OrientationChoice.LANDSCAPE
+            }
+            selectedPortrait = orientChoice.isPortrait(configPortrait)
             followSizeWithPicker()
         }
 
@@ -1527,7 +1543,8 @@ class OnboardingActivity : BaseActivity() {
                 ?: SystemOptimizer.recommendedResolution(panel.widthPixels, panel.heightPixels).id
             settings.videoCodec = preflight?.codec?.settingsValue ?: result.recommendedVideoCodec
             settings.viewMode = preflight?.viewMode ?: result.recommendedViewMode
-            settings.screenOrientation = result.suggestedOrientation
+            settings.screenOrientation =
+                OnboardingDisplayPolicy.orientationToStore(orientChoice, isUpgrader(), settings.screenOrientation)
             // If we changed the renderer, confirm the picture on the first projection.
             if (settings.viewMode != previousViewMode) settings.pendingRendererConfirm = true
         }
@@ -1627,6 +1644,47 @@ class OnboardingActivity : BaseActivity() {
             nativeSwitch.isChecked = settings.carPlayNativeEnabled
             isBinding = false
         }
+    }
+
+    private fun launchCarPlayIdentityPicker() {
+        val strategy = com.andrerinas.openheadunit.connection.carplaynative.CarPlayIdentityLocalFiles.chooseStrategy(
+            Build.VERSION.SDK_INT,
+            com.andrerinas.openheadunit.connection.carplaynative.CarPlayIdentityLocalFiles.canResolveOpenDocument(this),
+        )
+        if (strategy == com.andrerinas.openheadunit.connection.carplaynative.CarPlayIdentityLocalFiles.PickerStrategy.OPEN_DOCUMENT) {
+            try {
+                carPlayIdentityLauncher.launch("*/*")
+                return
+            } catch (_: android.content.ActivityNotFoundException) {
+                // Fall through to local fallback below.
+            }
+        }
+        launchCarPlayIdentityLocalFallback()
+    }
+
+    private fun launchCarPlayIdentityLocalFallback() {
+        if (Build.VERSION.SDK_INT in Build.VERSION_CODES.M..Build.VERSION_CODES.S_V2 &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.READ_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED
+        ) {
+            carPlayIdentityStorageLauncher.launch(Manifest.permission.READ_EXTERNAL_STORAGE)
+        } else {
+            openLocalCarPlayIdentityPicker()
+        }
+    }
+
+    private fun openLocalCarPlayIdentityPicker() {
+        if (isFinishing) return
+        com.andrerinas.openheadunit.connection.carplaynative.CarPlayIdentityLocalPickerDialog.show(
+            context = this,
+            onFilesSelected = { uris -> importCarPlayIdentity(uris) },
+            onTryGetContent = {
+                try {
+                    carPlayIdentityGetContentLauncher.launch("*/*")
+                } catch (_: android.content.ActivityNotFoundException) {
+                    ToastUtils.showToast(this, R.string.carplay_native_import_no_picker, Toast.LENGTH_LONG, force = true)
+                }
+            },
+        )
     }
 
     private fun importCarPlayIdentity(uris: List<android.net.Uri>) {

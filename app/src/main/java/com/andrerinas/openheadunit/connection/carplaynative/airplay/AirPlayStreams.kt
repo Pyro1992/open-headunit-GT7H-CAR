@@ -117,7 +117,7 @@ internal class ScreenReceiver(
     private fun handle(event: ScreenPacketReader.Event) {
         when (event) {
             is ScreenPacketReader.Event.Config -> config(event)
-            is ScreenPacketReader.Event.Frame -> frame(event.payload)
+            is ScreenPacketReader.Event.Frame -> frame(event.payload, event.sourceTimeUs)
             is ScreenPacketReader.Event.AuthFailed -> if (event.first) AppLog.w("CarPlayNative: a screen frame failed its tag; dropped")
         }
     }
@@ -142,13 +142,13 @@ internal class ScreenReceiver(
         }
     }
 
-    private fun frame(payload: ByteArray) {
+    private fun frame(payload: ByteArray, sourceTimeUs: Long?) {
         val annexB = if (lengthSize == 0) null else AnnexB.convert(payload, lengthSize)
         if (annexB == null) {
             if (!droppedLogged) { droppedLogged = true; AppLog.w("CarPlayNative: a screen frame was dropped (no config or bad NAL lengths)") }
             return
         }
-        video.decode(annexB, 0, annexB.size)
+        video.decode(annexB, 0, annexB.size, sourceTimeUs)
         if (!firstFrame) { firstFrame = true; events.onFirstFrame() }
     }
 
@@ -176,6 +176,7 @@ internal class AudioReceiver(
 ) {
     private val opener = AudioPacketOpener(key)
     private var foreignLogged = false
+    private var unalignedPcmLogged = false
 
     /** The data port and the control port. */
     fun listen(): Pair<Int, Int> {
@@ -209,7 +210,14 @@ internal class AudioReceiver(
                     } else {
                         opened.payload
                     }
-                    sink.write(channel, bytes, 0, bytes.size)
+                    try {
+                        sink.write(channel, bytes, 0, bytes.size)
+                    } catch (e: IllegalArgumentException) {
+                        if (!unalignedPcmLogged) {
+                            unalignedPcmLogged = true
+                            AppLog.w("CarPlayNative: dropped malformed audio packet (${bytes.size}B, codec=${format.codec}): ${e.message}")
+                        }
+                    }
                 }
                 is AudioPacketOpener.Result.AuthFailed -> if (opened.first) AppLog.w("CarPlayNative: an audio packet failed its tag; dropped")
                 AudioPacketOpener.Result.TooShort -> Unit

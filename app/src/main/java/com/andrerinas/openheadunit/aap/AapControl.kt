@@ -81,22 +81,31 @@ internal class AapControlMedia(
                         AppLog.i("Video focus PROJECTED requested while the projection is not showing; it will be granted when the surface is ready")
                     }
                 } else if (answer == SecondaryVideoFocusPolicy.Answer.RUN_EXIT_ACTION) {
-                    AppLog.i("Video Focus NATIVE received. User clicked Exit in Android Auto.")
+                    AppLog.i("AapControlMedia: Video Focus NATIVE received (reason: ${focusRequest.reason}, audioMode=${aapAudio.currentAudioMode()}). Running the exit action.")
                     val ctx = aapTransport.context
                     val settings = App.provide(ctx).settings
                     when (settings.aaExitAction) {
                         Settings.ExitAction.OEM_LAUNCHER -> {
                             AppLog.i("ExitAction: Minimizing projection to OEM Launcher")
+                            // Acknowledge VIDEO_FOCUS_NATIVE so peers (including TextureView/GLES
+                            // sessions whose surface stays alive while covered) stop video and
+                            // restart cleanly on the next VIDEO_FOCUS_PROJECTED without a cycle.
+                            aapTransport.send(VideoFocusEvent(gain = false, unsolicited = false))
                             AapProjectionActivity.minimizeToHome(ctx)
                         }
                         Settings.ExitAction.APP_HOME -> {
                             AppLog.i("ExitAction: Returning to App Home")
+                            aapTransport.send(VideoFocusEvent(gain = false, unsolicited = false))
                             AapProjectionActivity.returnToAppHome(ctx)
                         }
                         Settings.ExitAction.DISCONNECT -> {
                             AppLog.i("ExitAction: Disconnecting projection session")
                             aapTransport.wasUserExit = true
                             aapTransport.stop()
+                        }
+                        Settings.ExitAction.EXIT_DIALOG -> {
+                            AppLog.i("ExitAction: Opening exit dialog")
+                            AapProjectionActivity.requestExitDialog(ctx)
                         }
                     }
                 }

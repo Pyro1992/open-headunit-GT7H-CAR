@@ -105,6 +105,12 @@
     <string name="threshold_brightness_hint">Темний режим вмикається, коли яскравість екрана нижча за це значення. Android повідомляє яскравість у діапазоні 0–255, але фактичний діапазон може залежати від пристрою. Щоб підібрати потрібний поріг, можливо, доведеться поекспериментувати.</string>
     <string name="current_light_reading">Поточне освітлення: %d лк</string>
     <string name="enable_fine_lux_control">Точне керування (0–100 лк)</string>
+    <string name="light_sensor_hysteresis_title">Гістерезис</string>
+    <string name="light_sensor_hysteresis_help">Запас вище порога перед поверненням до денного режиму (запобігає мерехтінню)</string>
+    <string name="light_sensor_hysteresis_hint">Додатковий запас освітленості для повернення до денного режиму. Вищі значення зменшують мерехтіння за мінливої погоди.</string>
+    <string name="light_sensor_delay_title">Затримка перемикання</string>
+    <string name="light_sensor_delay_help">Як довго освітленість має залишатися за порогом перед перемиканням</string>
+    <string name="light_sensor_delay_hint">Час очікування в секундах перед перемиканням між денним і нічним режимом.</string>
     <string name="car_signal_calibration_info_format">Поточний car_mode: %1$d. Відповідність: %2$s.</string>
     <string name="car_signal_mapping_default">0 = День, ненульове = Ніч</string>
     <string name="car_signal_mapping_inverted">0 = Ніч, ненульове = День</string>
@@ -699,7 +705,11 @@
     <string name="performance_overlay_no_lines">Немає рядків</string>
     <string name="show_performance_overlay">Показувати панель продуктивності</string>
     <string name="overlay_position">Положення панелі продуктивності</string>
-    <string name="overlay_position_help">Розміщує блок показників у лівому або правому верхньому куті зображення. Перемістіть його, якщо панель на екрані пристрою закриває цей кут.</string>
+    <string name="overlay_position_help">Розміщує блок показників на зображенні: ліворуч угорі, праворуч угорі або у вибраному місці (варіант «Власне»). Перемістіть його, якщо його закриває панель на екрані пристрою. Блок можна перетягнути в попередньому перегляді.</string>
+    <string name="overlay_position_custom">Власне</string>
+    <string name="overlay_position_custom_value">Власне (X %1$d%%, Y %2$d%%)</string>
+    <string name="overlay_position_x">Горизонтальне положення</string>
+    <string name="overlay_position_y">Вертикальне положення</string>
     <string name="show_performance_overlay_description">Показує FPS, завантаження процесора, температуру та вік кадру поверх проєкції.</string>
     <string name="show_performance_overlay_help">Показує невеликий блок з поточними показниками поверх зображення Android Auto, наприклад частоту кадрів, навантаження процесора й температуру. Використовуйте його, щоб з’ясувати, чому зображення гальмує. Показники вибирають у рядках нижче. Блок показується лише на цьому пристрої, не на телефоні.</string>
     <string name="overlay_permission_required">Для автозапуску потрібен дозвіл «Показувати поверх інших додатків»</string>
@@ -943,6 +953,11 @@
     <string name="carplay_native_import_corrupt">Файл пошкоджено або обрізано</string>
     <string name="carplay_native_import_wrong_format">Потрібні файли із сертифікатом PKCS#7 і незашифрованим ключем PKCS#8 (P-256 або RSA) у форматі DER або PEM</string>
     <string name="carplay_native_import_no_picker">На цьому пристрої немає вибору файлів</string>
+    <string name="carplay_native_import_local_title">Виберіть сертифікат і ключ</string>
+    <string name="carplay_native_import_local_confirm">Імпортувати</string>
+    <string name="carplay_native_import_local_none_selected">Виберіть принаймні один файл</string>
+    <string name="carplay_native_import_other_picker">Інший файловий менеджер</string>
+    <string name="carplay_native_import_local_empty">Файли сертифіката або ключа (.pem, .crt, .cer, .key, .der, .p7b, .pk8) не знайдено у Завантаженнях, Документах або папці застосунку.\n\nСкопіюйте файли сюди:\n%1$s\n\nі спробуйте ще раз.</string>
 
     <!-- Brightness, quick settings, key back, backup, wireless helper QR -->
     <string name="current_brightness_reading">Поточна яскравість: %d / 255</string>
@@ -1078,7 +1093,7 @@
     <string name="settings_search_clear">Очистити пошук</string>
     <string name="settings_search_no_results">Немає налаштувань за запитом «%1$s».</string>
     <string name="connection_mode">Режим підключення</string>
-    <string name="connection_mode_help">Вибирає, як цей пристрій підключається до телефону: USB, Wi-Fi, автономний режим або будь-яке поєднання. Головний екран і налаштування показують лише варіанти для вибраних способів. Якщо Wi-Fi не вибрано, додаток не запускає бездротове підключення у фоні.</string>
+    <string name="connection_mode_help">Вибирає, як цей пристрій підключається до телефону: USB, Wi-Fi, автономний режим або будь-яке поєднання. Головний екран і налаштування показують лише варіанти для вибраних способів. Якщо Wi-Fi не вибрано, додаток не запускає бездротове підключення у фоні. Якщо USB не вибрано, додаток не підключає вставлений у порт телефон автоматично. Для бездротового адаптера в USB-порту потрібно вибрати USB.</string>
     <string name="connection_kind_usb_cable">USB-кабель (напряму)</string>
     <string name="connection_kind_usb_wireless_adapter">USB бездротовий адаптер</string>
     <string name="connection_kind_wifi">Wi-Fi</string>
@@ -1171,6 +1186,9 @@
     <string name="dpi_row_auto_format">Автоматично: %1$d (%2$dx%3$d dp)</string>
     <string name="dpi_row_clamped_format">%1$d, надсилається як %2$d (%3$dx%4$d dp)</string>
     <string name="dpi_clamped_note">Android Auto потрібне полотно не менше 748x450 dp, тому %1$d DPI надсилається як %2$d.</string>
+    <string name="dpi_clamped_note_portrait">У портретному режимі Google Maps в Android Auto ігнорує дотики на полотні вужчому за 730 dp, тому %1$d DPI надсилається як %2$d.</string>
+    <string name="dpi_portrait_override_note">Надсилається як %1$d DPI. У портретній орієнтації понад %2$d DPI Google Maps в Android Auto не приймає дотики, а картка медіа під картою зникає.</string>
+    <string name="dpi_layout_above_cap">Вище межі дотику</string>
     <string name="dpi_floor_override_note">%1$d DPI надсилається так, як вибрано. Вище %2$d DPI полотно менше, ніж потрібно Android Auto (748x450 dp), і може з\'явитися спрощений макет.</string>
     <string name="onb_conn_usb_label">USB (або адаптер)</string>
     <string name="onb_connection_self_detail">Автономний режим запускає Android Auto на цьому пристрої без телефона.</string>
@@ -1397,6 +1415,7 @@
     <string name="hotspot_band_5ghz">Лише 5 ГГц</string>
     <string name="hotspot_band_24ghz">Лише 2,4 ГГц</string>
     <string name="hotspot_band_hint">У режимі «Авто» запитується діапазон 5 ГГц, а за потреби використовується 2,4 ГГц. Діапазон 2,4 ГГц надійно працює до 720p, тому 5 ГГц варто вибирати лише для вищої роздільності.</string>
+    <string name="hotspot_band_source_hint">Режим «Лише 5 ГГц» використовує точку доступу цього пристрою: Android не дає додатку вибрати діапазон точки доступу, яку він запускає сам. Виберіть для неї 5 ГГц у налаштуваннях пристрою та введіть нижче її назву й пароль.</string>
     <string name="wifi_direct_band">Діапазон Wi-Fi Direct</string>
     <string name="wifi_direct_band_auto">Авто</string>
     <string name="wifi_direct_band_5ghz">Лише 5 ГГц</string>
@@ -1414,7 +1433,8 @@
     <string name="connection_issue_banner_local_hotspot">Цей пристрій не зміг запустити власну точку доступу, тому телефону не було до чого підключатися. Торкніться, щоб увімкнути параметр «Використовувати точку доступу системи».</string>
     <string name="use_system_hotspot">Використовувати точку доступу системи</string>
     <string name="use_system_hotspot_summary">Вимкнено: додаток запускає власну точку доступу, налаштування не потрібне.</string>
-    <string name="use_system_hotspot_help">Вимкнено: в Android 8 і новіших додаток запускає власну локальну точку доступу, і налаштовувати нічого не потрібно. Рядки назви, пароля, інтерфейсу, діапазону й каналу тоді ні на що не впливають, тому вони приховані. Ваші значення залишаються збереженими. Увімкнено: додаток використовує точку доступу цього пристрою, як раніше, а назву, пароль та інтерфейс можна задати вручну.</string>
+    <string name="use_system_hotspot_help">Вимкнено: в Android 8 і новіших додаток запускає власну локальну точку доступу, і налаштовувати нічого не потрібно. Рядки назви, пароля, інтерфейсу й каналу тоді ні на що не впливають, тому вони приховані. Ваші значення залишаються збереженими. Увімкнено: додаток використовує точку доступу цього пристрою, як раніше, а назву, пароль та інтерфейс можна задати вручну.</string>
+    <string name="connection_issue_banner_wifi_direct_restarts_unit">Android на цьому пристрої перезапустився, поки телефон був у його мережі Wi-Fi Direct. Торкніться, щоб натомість використати точку доступу.</string>
     <string name="connection_issue_banner_wifi_direct_refused">Цей пристрій не зміг створити мережу Wi-Fi Direct для телефона. Спробуйте відключити його від іншої мережі Wi-Fi або торкніться, щоб натомість використати точку доступу.</string>
     <string name="connection_issue_banner_wifi_direct_cycled">Інший додаток постійно вимикає Wi-Fi Direct, зазвичай це попередньо встановлений додаток для проекції, як-от ZLink або CarLife. Вимкніть його або торкніться, щоб натомість використати точку доступу.</string>
     <string name="connection_issue_banner_hotspot_config">Цей пристрій не передає додатку назву й пароль точки доступу. Торкніться, щоб ввести їх вручну.</string>
@@ -1495,6 +1515,13 @@
     <string name="audio_stream_settings">Аудіопотоки</string>
     <string name="audio_stream_settings_description">Виберіть системний потік, через який відтворюється кожен канал Android Auto.</string>
     <string name="audio_stream_settings_info">Android Auto передає звук трьома каналами: «Мультимедіа», «Підказки» та «Системні звуки». Кожен потрапляє до магнітоли через системний потік, і вибраний потік визначає, якій кнопці гучності він підпорядковується та, на багатьох магнітолах, чи ввімкнеться для нього підсилювач узагалі. Натисніть кнопку динаміка, щоб почути тестовий сигнал на потоці перед збереженням.</string>
+    <string name="audio_routing">Маршрутизація звуку</string>
+    <string name="audio_routing_summary">Як звук Android Auto і CarPlay позначається для системи.</string>
+    <string name="audio_routing_auto">Автоматично</string>
+    <string name="audio_routing_streams">Потоки Android</string>
+    <string name="audio_routing_car">Аудіопризначення автомобіля (Android Automotive)</string>
+    <string name="audio_routing_help">Автоматично: аудіопризначення автомобіля в машині з Android Automotive, потоки Android на будь-якому іншому головному пристрої.\n\nПотоки Android: кожен канал звучить, як і раніше, у потоці, вибраному нижче. Виберіть цей варіант, якщо з аудіопризначеннями автомобіля зникає звук.\n\nАудіопризначення автомобіля: звук позначається так само, як у вбудованих застосунках автомобіля, тож підказки використовують гучність навігації та приглушують музику, а не ставлять її на паузу. Виберіть цей варіант, якщо ваш головний пристрій так розподіляє звук, але не розпізнається.</string>
+    <string name="audio_routing_car_hint">Аудіопризначення автомобіля активні, тому вибір потоків нижче не застосовується.</string>
     <string name="audio_channel_media">Мультимедіа</string>
     <string name="audio_channel_media_description">Відтворення застосунків: музика, подкасти, радіо та аудіокниги. Єдиний канал, що передається в стерео (48 кГц).</string>
     <string name="audio_channel_media_summary">Відтворення із застосунків: музика, подкасти, радіо, аудіокниги. Стерео, 48 кГц.</string>
@@ -1545,9 +1572,9 @@
     <string name="native_driver_selection_mode_off">Вимкнено</string>
     <string name="native_driver_selection_mode_auto">Авто</string>
     <string name="native_driver_selection_mode_always">Завжди запитувати</string>
-    <string name="native_driver_selection_help">Визначає, коли додаток запитує, який телефон використовувати. Вимкнено: не запитує, а кнопка WiFi підключає найімовірніший телефон. Авто: запитує, лише якщо сполучено більше одного телефона. Якщо через Bluetooth підключено один телефон або відомий лише один, використовується він. Завжди запитувати: запитує під час кожного запуску, якщо сполучено кілька телефонів. Поки список відкритий, жоден телефон не підключається, доки ви не виберете телефон або не закінчиться відлік. Якщо підключено два телефони, найімовірніший той, що вище в списку телефонів.</string>
+    <string name="native_driver_selection_help">Визначає, коли додаток запитує, який телефон використовувати. Вимкнено: не запитує, а кнопка WiFi підключає найімовірніший телефон. Авто: запитує, лише якщо сполучено більше одного телефона. Якщо через Bluetooth підключено один телефон або відомий лише один, використовується він. Завжди запитувати: запитує під час кожного запуску, навіть якщо сполучено один телефон, і чекає на ваш вибір без відліку. Жоден телефон не підключається, доки ви не виберете телефон. Якщо підключено два телефони, найімовірніший той, що вище в списку телефонів.</string>
     <string name="native_driver_selection_timeout">Таймер автопідключення</string>
-    <string name="native_driver_selection_timeout_help">Коли відкривається список ведучих пристроїв, іде зворотний відлік, після чого підключається найімовірніший телефон. Тут задають відлік від 3 до 30 секунд. Торкніться телефону до кінця відліку, щоб вибрати його самостійно.</string>
+    <string name="native_driver_selection_timeout_help">У режимі «Авто», коли відкривається список ведучих пристроїв, іде зворотний відлік, після чого підключається найімовірніший телефон. Тут задають відлік від 3 до 30 секунд. Торкніться телефону до кінця відліку, щоб вибрати його самостійно. У режимі «Завжди запитувати» відліку немає.</string>
     <string name="switch_driver">Змінити телефон</string>
     <string name="driver_device_connected">В автомобілі / Підключено</string>
     <string name="driver_device_paired">Спарено</string>
@@ -1661,6 +1688,7 @@
     <string name="aa_exit_action_oem_launcher">Повернутися до штатного лаунчера (згорнути)</string>
     <string name="aa_exit_action_app_home">Повернутися на головний екран програми</string>
     <string name="aa_exit_action_disconnect">Відключити сеанс</string>
+    <string name="aa_exit_action_dialog">Показати діалог виходу</string>
     <string name="logs_copied_to_clipboard">Журнал скопійовано в буфер обміну. Якщо журнал перевищував ~250 КБ, скопійовано лише його початок і кінець, щоб не перевищити обмеження буфера обміну Android. Повний журнал збережено в:\n%s</string>
     <string name="logs_copy_to_clipboard_failed">Не вдалося скопіювати журнали в буфер обміну</string>
     <string name="connecting_driver">Запуск Android Auto з пристроєм %s</string>
@@ -2110,4 +2138,14 @@
     <string name="home_action_connect_carplay_usb">Перевірити USB-підключення</string>
     <string name="carplay_connecting">Підключення до Apple CarPlay…</string>
     <string name="exit_dialog_title_carplay">Вийти з Apple CarPlay?</string>
+    <string name="mic_preferred_device">Пристрій мікрофона</string>
+    <string name="mic_preferred_device_help">Виберіть конкретний мікрофонний вхід (наприклад, Bluetooth-гарнітуру, USB-мікрофон або вбудований мікрофон). Якщо вибраний пристрій не підключено, Open Headunit автоматично перемкнеться на системний мікрофон за замовчуванням.</string>
+    <string name="mic_device_auto">Автоматично (за замовчуванням)</string>
+    <string name="mic_device_not_connected">%1$s (не підключено — використовується типовий)</string>
+    <string name="mic_device_type_bt_sco">Bluetooth</string>
+    <string name="mic_device_type_bt_le">Bluetooth LE</string>
+    <string name="mic_device_type_usb">USB</string>
+    <string name="mic_device_type_wired">Дротова гарнітура</string>
+    <string name="mic_device_type_builtin">Вбудований</string>
+    <string name="native_aa_wake_stuck_hint">Телефон не підключається, а ця версія Android не дозволяє додатку самостійно перезапустити Bluetooth. Щоб розбудити телефон, вимкніть і знову увімкніть Bluetooth на телефоні або перезапустіть Open Headunit.</string>
 </resources>

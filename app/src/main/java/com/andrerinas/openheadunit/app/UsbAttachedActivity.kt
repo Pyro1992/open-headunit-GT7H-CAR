@@ -19,6 +19,7 @@ import com.andrerinas.openheadunit.connection.ConnectionArbiter
 import com.andrerinas.openheadunit.connection.ConnectionPriorityPolicy
 import com.andrerinas.openheadunit.connection.ConnectionStage
 import com.andrerinas.openheadunit.connection.ConnectionStageTracker
+import com.andrerinas.openheadunit.connection.carplaybox.CarPlayBoxPolicy
 import com.andrerinas.openheadunit.connection.carplaynative.CarPlayNativeWiring
 import com.andrerinas.openheadunit.connection.carplaynative.usb.IphoneUsbPolicy
 import com.andrerinas.openheadunit.connection.usb.UsbAccessoryMode
@@ -26,9 +27,12 @@ import com.andrerinas.openheadunit.connection.usb.UsbAttachActivityPolicy
 import com.andrerinas.openheadunit.connection.usb.UsbAttachPolicy
 import com.andrerinas.openheadunit.connection.usb.UsbDeviceCompat
 import com.andrerinas.openheadunit.connection.usb.UsbDeviceDiagnostics
+import com.andrerinas.openheadunit.connection.usb.UsbLauncherManager
 import com.andrerinas.openheadunit.connection.usb.UsbPermissionAsks
 import com.andrerinas.openheadunit.connection.usb.UsbPlugInPolicy
+import com.andrerinas.openheadunit.connection.usb.UsbSelectionPolicy
 import com.andrerinas.openheadunit.connection.usb.UsbSwitchClaim
+import com.andrerinas.openheadunit.connection.usb.UsbUserAsk
 import com.andrerinas.openheadunit.utils.AppLog
 import com.andrerinas.openheadunit.utils.DeviceIntent
 import com.andrerinas.openheadunit.utils.LocaleHelper
@@ -89,7 +93,7 @@ class UsbAttachedActivity : Activity() {
         AppLog.i("USB Intent: $intent")
 
         val device = resolveUsbDevice(intent)
-        if (device != null && handOffIphoneToService(device)) {
+        if (device != null && (handOffIphoneToService(device) || handOffBoxToService(device))) {
             finish()
             return
         }
@@ -123,6 +127,20 @@ class UsbAttachedActivity : Activity() {
                 finish()
                 return
             }
+        }
+
+        val usbSelected = settings?.showsUsb() ?: Settings.isUsbSelected(this)
+        val askAgeMs = UsbUserAsk.ageMs()
+        when (UsbSelectionPolicy.automaticVerdict(usbSelected, userRequested = false, userAskAgeMs = askAgeMs)) {
+            UsbSelectionPolicy.AutoVerdict.REFUSE -> {
+                AppLog.i("UsbAttachedActivity: not connecting ${UsbDeviceCompat(device).uniqueName}: " +
+                    UsbSelectionPolicy.SELECTION_REFUSAL)
+                finish()
+                return
+            }
+            UsbSelectionPolicy.AutoVerdict.PASS_ON_ASK -> AppLog.i("UsbAttachedActivity: " +
+                "${UsbDeviceCompat(device).uniqueName} ${UsbSelectionPolicy.SELECTION_ASK_PASS} ($askAgeMs ms ago)")
+            UsbSelectionPolicy.AutoVerdict.PASS -> Unit
         }
 
         val accessory = UsbDeviceCompat.isInAccessoryMode(device)
@@ -275,6 +293,36 @@ class UsbAttachedActivity : Activity() {
     }
 
     /**
+     * A CarPlay box left plugged in after Exit keeps re-attaching, and only this screen hears it.
+     * True when the stopped service was started for it, to wait for a phone with no screen.
+     */
+    private fun handOffBoxToService(device: UsbDevice): Boolean {
+        if (!CarPlayBoxPolicy.isBox(UsbDeviceCompat.describe(device))) return false
+        val unlocked = Build.VERSION.SDK_INT < Build.VERSION_CODES.N ||
+            (getSystemService(Context.USER_SERVICE) as UserManager).isUserUnlocked
+        val settings = if (unlocked) Settings(this) else null
+        val verdict = CarPlayBoxPolicy.handOff(
+            isBox = true,
+            unlocked = unlocked,
+            enabled = settings?.carPlayBoxEnabled == true,
+            connectOnPlugIn = settings?.effectiveConnectOnPlugIn == true,
+            exitStopsEverything = settings?.exitStopsEverything == true,
+            blacklisted = Settings.isUsbDeviceBlacklisted(this, device),
+            serviceRunning = AapService.instance != null,
+            phoneLeftPlugged = UsbLauncherManager.boxPhoneLeftPlugged,
+        )
+        if (verdict != CarPlayBoxPolicy.HandOff.Start) {
+            AppLog.i("UsbAttachedActivity: CarPlay box not handed to the service ($verdict)")
+            return false
+        }
+        AppLog.i("UsbAttachedActivity: handing the CarPlay box to the service, no screen until a phone connects")
+        // Set first: the service's onCreate scan opens the box before it sees the intent.
+        UsbLauncherManager.backgroundBox = device.deviceName
+        handOffToService()
+        return true
+    }
+
+    /**
      * Ask [AapService] to look at what is plugged in. Used wherever this activity declines to act
      * itself: the system delivered the attach to us and nobody else will hear about it otherwise.
      * It is a plug-in, so "Connect when plugged in" still decides whether the phone is switched.
@@ -294,7 +342,7 @@ class UsbAttachedActivity : Activity() {
     private fun launchForAutoStart(isLocked: Boolean, autoStartOnUsb: Boolean, deviceCompat: UsbDeviceCompat) {
         if (!autoStartOnUsb || !(isLocked || !App.provide(this).commManager.isConnected)) return
         AppLog.i("USB auto-start: launching app for ${deviceCompat.uniqueName}")
-        openHome("USB auto-start")
+        openHome(MainActivity.LAUNCH_SOURCE_USB)
     }
 
     private fun openHome(source: String) {
@@ -312,7 +360,7 @@ class UsbAttachedActivity : Activity() {
         super.onNewIntent(intent)
 
         val device = resolveUsbDevice(intent)
-        if (device != null && handOffIphoneToService(device)) {
+        if (device != null && (handOffIphoneToService(device) || handOffBoxToService(device))) {
             finish()
             return
         }

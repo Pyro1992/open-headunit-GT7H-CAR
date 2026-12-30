@@ -1,9 +1,11 @@
 package com.andrerinas.openheadunit.utils
 
+import android.app.Activity
 import android.content.Context
 import android.content.SharedPreferences
 import android.content.res.Configuration
 import android.graphics.Color
+import android.graphics.Point
 import android.os.Build
 import android.os.Looper
 import android.view.View
@@ -230,9 +232,72 @@ object SystemUI {
         observer.configure(mode, notesCanvas, onInsetsChanged)
     }
 
+    /** The orientation of the window as [root] draws it: in a pane, the shape inside its padding. */
+    internal fun windowOrientation(root: View, multiWindow: Boolean): Int {
+        // The same canvas rule as the published measurement, or the two disagree and every pane publish is dropped.
+        val drawn = ProjectionCanvasPolicy.canvas(root.width, root.height,
+            root.paddingLeft + root.paddingRight, root.paddingTop + root.paddingBottom)
+        return ScreenOrientationPolicy.windowOrientation(root.resources.configuration.orientation, multiWindow, drawn.width, drawn.height)
+    }
+
     /** A one-shot surface callback may precede the root's completed layout. */
     internal fun measureProjectionSurface(root: View, view: View, measure: () -> Unit) {
         observers[root]?.get()?.measureSurface(view, measure)
+    }
+
+    /** The inset types that pad the projection in [mode]. */
+    private fun barsMask(mode: Settings.FullscreenMode): Int {
+        val cutout = if (Build.VERSION.SDK_INT >= 28) WindowInsetsCompat.Type.displayCutout() else 0
+        return when (mode) {
+            Settings.FullscreenMode.IMMERSIVE -> 0
+            Settings.FullscreenMode.IMMERSIVE_WITH_NOTCH -> cutout
+            Settings.FullscreenMode.STATUS_ONLY -> WindowInsetsCompat.Type.navigationBars() or cutout
+            Settings.FullscreenMode.NONE -> WindowInsetsCompat.Type.systemBars() or cutout
+        }
+    }
+
+    /**
+     * The area the projection draws in, inside its insets, asked from another screen. The last
+     * measured one when the screen settings still match it, else the display less the bars.
+     */
+    fun projectionCanvas(activity: Activity, settings: Settings): ProjectionCanvasPolicy.Rect {
+        val config = activity.resources.configuration
+        val multiWindow = HeadUnitScreenConfig.isSplitOrFreeform(activity)
+        val normalisation = ScreenOrientationPolicy.normalisation(
+            ScreenOrientationPolicy.effective(
+                settings.screenOrientation, Build.VERSION.SDK_INT, config.smallestScreenWidthDp, multiWindow
+            ),
+            config.orientation == Configuration.ORIENTATION_LANDSCAPE,
+            config.orientation == Configuration.ORIENTATION_PORTRAIT,
+        )
+        val hash = HeadUnitScreenConfig.computeSettingsHash(
+            settings, config.orientation, config.smallestScreenWidthDp, multiWindow
+        )
+        val cachedW = settings.cachedSurfaceWidth
+        val cachedH = settings.cachedSurfaceHeight
+        if (cachedW > 0 && cachedH > 0 && settings.cachedSurfaceSettingsHash == hash) {
+            return ScreenOrientationPolicy.normalise(cachedW, cachedH, normalisation)
+        }
+
+        val mode = settings.fullscreenMode
+        val mask = barsMask(mode)
+        val rootInsets = ViewCompat.getRootWindowInsets(activity.window.decorView)
+        val bars = if (mask == 0) Insets.NONE else rootInsets?.getInsetsIgnoringVisibility(mask) ?: Insets.NONE
+        val display = activity.windowManager.defaultDisplay
+        val size = Point()
+        // Below API 21 there are no insets to read, so the display's own usable size stands in.
+        val bare = mode == Settings.FullscreenMode.IMMERSIVE || mode == Settings.FullscreenMode.IMMERSIVE_WITH_NOTCH
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1 && (bare || rootInsets != null)) {
+            display.getRealSize(size)
+        } else {
+            display.getSize(size)
+        }
+        val canvas = ProjectionCanvasPolicy.canvas(
+            size.x, size.y,
+            bars.left + bars.right + settings.insetLeft + settings.insetRight,
+            bars.top + bars.bottom + settings.insetTop + settings.insetBottom,
+        )
+        return ScreenOrientationPolicy.normalise(canvas.width, canvas.height, normalisation)
     }
 
     private data class FitPolicy(
@@ -240,6 +305,8 @@ object SystemUI {
         val automatic: Boolean,
         val manual: Insets,
         val orientation: Int,
+        val smallestWidthDp: Int,
+        val multiWindow: Boolean,
         val settingsHash: Int,
     )
 
@@ -279,7 +346,7 @@ object SystemUI {
                 "view-mode", Settings.KEY_SCREEN_ORIENTATION,
                 "fullscreen-mode", "start-in-fullscreen-mode",
                 "video-fit-mode", "stretch_to_fill",
-                "dpi-floor-override", "display-size-preset" -> {
+                "dpi-floor-override", "dpi-portrait-override", "display-size-preset" -> {
                     if (Looper.myLooper() == Looper.getMainLooper()) {
                         settingsChanged()
                     } else {
@@ -318,12 +385,21 @@ object SystemUI {
             root.invalidate()
         }
 
-        private fun policy(): FitPolicy = FitPolicy(
-            mode, mode == Settings.FullscreenMode.NONE && !enforcesEdgeToEdge(window),
-            Insets.of(settings.insetLeft, settings.insetTop, settings.insetRight, settings.insetBottom),
-            root.resources.configuration.orientation,
-            HeadUnitScreenConfig.computeSettingsHash(settings, root.resources.configuration.orientation),
-        )
+        private fun policy(): FitPolicy {
+            val multiWindow = HeadUnitScreenConfig.isSplitOrFreeform(root.context)
+            val orientation = windowOrientation(root, multiWindow)
+            return FitPolicy(
+                mode, mode == Settings.FullscreenMode.NONE && !enforcesEdgeToEdge(window),
+                Insets.of(settings.insetLeft, settings.insetTop, settings.insetRight, settings.insetBottom),
+                orientation,
+                root.resources.configuration.smallestScreenWidthDp,
+                multiWindow,
+                HeadUnitScreenConfig.computeSettingsHash(
+                    settings, orientation, root.resources.configuration.smallestScreenWidthDp,
+                    multiWindow,
+                ),
+            )
+        }
 
         fun configure(mode: Settings.FullscreenMode, notesCanvas: Boolean, callback: (() -> Unit)?) {
             if (ViewCompat.isAttachedToWindow(root)) observeSettings()
@@ -362,13 +438,7 @@ object SystemUI {
 
         private fun apply(insets: WindowInsetsCompat): WindowInsetsCompat {
             val policy = policy()
-            val cutout = if (Build.VERSION.SDK_INT >= 28) WindowInsetsCompat.Type.displayCutout() else 0
-            val mask = when (policy.mode) {
-                Settings.FullscreenMode.IMMERSIVE -> 0
-                Settings.FullscreenMode.IMMERSIVE_WITH_NOTCH -> cutout
-                Settings.FullscreenMode.STATUS_ONLY -> WindowInsetsCompat.Type.navigationBars() or cutout
-                Settings.FullscreenMode.NONE -> WindowInsetsCompat.Type.systemBars() or cutout
-            }
+            val mask = barsMask(policy.mode)
             val bars = if (policy.automatic) Insets.NONE
                 else insets.getInsets(mask or WindowInsetsCompat.Type.ime())
             val manual = policy.manual
@@ -395,7 +465,10 @@ object SystemUI {
                 previous.insets.padding.top == root.paddingTop &&
                 previous.insets.padding.right == root.paddingRight &&
                 previous.insets.padding.bottom == root.paddingBottom &&
-                previous.insets.policy.orientation == root.resources.configuration.orientation &&
+                previous.insets.policy.orientation ==
+                    windowOrientation(root, HeadUnitScreenConfig.isSplitOrFreeform(root.context)) &&
+                previous.insets.policy.smallestWidthDp == root.resources.configuration.smallestScreenWidthDp &&
+                previous.insets.policy.multiWindow == HeadUnitScreenConfig.isSplitOrFreeform(root.context) &&
                 (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP ||
                     previous.insets.ime == (window.currentFocus?.onCheckIsTextEditor() == true))
             ) return true
@@ -430,7 +503,7 @@ object SystemUI {
                     owner, root.context, root.resources.displayMetrics, settings,
                     layout.width, layout.height,
                     sample.padding.left, sample.padding.top, sample.padding.right, sample.padding.bottom,
-                    sample.policy.orientation, sample.policy.settingsHash,
+                    sample.policy.orientation, sample.policy.smallestWidthDp, sample.policy.multiWindow, sample.policy.settingsHash,
                 )
             }
             delivered = layout

@@ -522,6 +522,7 @@ class UsbLauncherManager(val service: AapService) {
      */
     fun onUsbHandshakeEnded(outcome: CommManager.UsbHandshakeOutcome) {
         val commManager = App.provide(service).commManager
+        if (outcome.failure == AapTransport.HandshakeFailure.NONE) UsbUserAsk.clear()
         if (!commManager.ownsUsbRecheck(outcome.recoveryOwner)) return
         val failure = outcome.failure
         if (failure == AapTransport.HandshakeFailure.NONE) {
@@ -701,14 +702,25 @@ class UsbLauncherManager(val service: AapService) {
         if (!cancelledByUser) checkAlreadyConnected(force = true, settingsRestart = state)
     }
 
+    internal fun usbChosen(): Boolean = App.provide(service).settings.showsUsb()
+
     /** A scan sent to the service, such as the attach screen's hand-off. An open Save still owns it. */
-    fun checkOnRequest(userRequested: Boolean, trigger: UsbPlugInPolicy.Trigger = UsbPlugInPolicy.Trigger.APP_START) =
+    fun checkOnRequest(
+        userRequested: Boolean,
+        trigger: UsbPlugInPolicy.Trigger = UsbPlugInPolicy.Trigger.APP_START,
+        usbNamed: Boolean = false,
+    ) {
+        if (UsbSelectionPolicy.refusesRequest(usbChosen(), userRequested, usbNamed)) {
+            AppLog.i("UsbLauncher: a connect that named no USB device is refused: ${UsbSelectionPolicy.SELECTION_REFUSAL}")
+            return
+        }
         checkAlreadyConnected(
             force = true,
             userRequested = userRequested,
             settingsRestart = if (userRequested) null else pendingSettingsRestart(),
             trigger = if (userRequested) UsbPlugInPolicy.Trigger.USER else trigger,
         )
+    }
 
     /**
      * Scans currently connected USB devices and connects to any that are already in
@@ -723,12 +735,13 @@ class UsbLauncherManager(val service: AapService) {
      *                      may connect the new accessory, but must not switch the old device again.
      * @param trigger What started the scan. A plug-in switches a normal-mode phone only when
      *                [UsbPlugInPolicy] allows it; an accessory identity is always connected.
+     *                The connection type selection is asked first, for every trigger.
      */
     /**
      * Opens, asks for or refuses a CarPlay box. False when [device] is not a box, or the setting
      * is off and the device falls through to the Android Auto rules.
      */
-    internal fun handleCarPlayBox(device: UsbDevice): Boolean {
+    internal fun handleCarPlayBox(device: UsbDevice, userRequested: Boolean = false): Boolean {
         if (!CarPlayBoxPolicy.isBox(UsbDeviceCompat.describe(device))) return false
         val settings = App.provide(service).settings
         val id = CarPlayBoxPolicy.label(device.vendorId, device.productId)
@@ -744,6 +757,7 @@ class UsbLauncherManager(val service: AapService) {
             aaSessionLive = commManager.isConnected ||
                 commManager.connectionState.value is CommManager.ConnectionState.Connecting,
             hasPermission = usbManager.hasPermission(device),
+            userRequested = userRequested,
         )
         when (verdict) {
             CarPlayBoxPolicy.Attach.NotABox, CarPlayBoxPolicy.Attach.Disabled -> return false
@@ -753,7 +767,14 @@ class UsbLauncherManager(val service: AapService) {
                 AppLog.i("CarPlayBox: refused, an Android Auto session is live")
             CarPlayBoxPolicy.Attach.AskPermission -> askUsbPermission(device, "CarPlayBox")
             CarPlayBoxPolicy.Attach.Open -> {
-                if (box.start(id, StandardUsbProjectionConnection(usbManager, device))) service.raiseCarPlayBox()
+                val background = CarPlayBoxPolicy.startsInBackground(
+                    backgroundBox, device.deviceName, userRequested, box.userExitAgeMs(),
+                )
+                if (box.start(id, StandardUsbProjectionConnection(usbManager, device), raiseOnPhone = background)) {
+                    backgroundBox = null
+                    if (background) AppLog.i("CarPlayBox: box $id waits for a phone with no screen")
+                    else service.raiseCarPlayBox()
+                }
             }
         }
         return true
@@ -835,6 +856,10 @@ class UsbLauncherManager(val service: AapService) {
         // A new button press may lift an earlier X even while cancelled work is unwinding.
         // A later X clears the pending request again before it can replay.
         if (userRequested) liftUserCancel("a USB connection was asked for")
+        val askAgeMs = UsbUserAsk.ageMs()
+        val selection = UsbSelectionPolicy.automaticVerdict(settings.showsUsb(), userRequested, askAgeMs)
+        logSelectionVerdict(trigger, selection, askAgeMs)
+        if (selection == UsbSelectionPolicy.AutoVerdict.REFUSE) return
         // Refused before any deferral: a held plug-in would come back as an ungated check.
         if (refusesPlugIn(trigger, settings)) return
         if (commManager.isConnected) {
@@ -986,6 +1011,21 @@ class UsbLauncherManager(val service: AapService) {
                 performSingleConnect(candidates[0], tier, settingsRestart)
             } else if (candidates.isNotEmpty()) {
                 AppLog.i("Fallback: force=true but ${candidates.size} candidate USB devices are attached; not guessing which is the phone")
+            }
+        }
+    }
+
+    /** Logs one line per connectable device when the connection type selection refused or let through a check. */
+    private fun logSelectionVerdict(trigger: UsbPlugInPolicy.Trigger, verdict: UsbSelectionPolicy.AutoVerdict, ageMs: Long?) {
+        if (verdict == UsbSelectionPolicy.AutoVerdict.PASS) return
+        val devices = UsbDeviceCompat.usbManager(service)?.deviceList?.values
+            ?.filter { UsbDeviceCompat.isConnectable(service, it) }.orEmpty()
+        for (device in devices) {
+            val name = UsbDeviceCompat(device).uniqueName
+            if (verdict == UsbSelectionPolicy.AutoVerdict.REFUSE) {
+                AppLog.i("UsbLauncher: not connecting $name ($trigger): ${UsbSelectionPolicy.SELECTION_REFUSAL}")
+            } else {
+                AppLog.i("UsbLauncher: $name ($trigger) ${UsbSelectionPolicy.SELECTION_ASK_PASS} ($ageMs ms ago)")
             }
         }
     }
@@ -1184,5 +1224,11 @@ class UsbLauncherManager(val service: AapService) {
         /** Delay before AapService tries to handle a normal-mode USB attach as a fallback
          *  when UsbAttachedActivity doesn't fire (common on Chinese MediaTek headunits). */
         const val ATTACH_FALLBACK_DELAY_MS = 2000L
+
+        /** The box the attach screen handed to a stopped service, until its session starts. */
+        @Volatile var backgroundBox: String? = null
+
+        /** The user stopped the service with a phone in the box; cleared when a service starts. */
+        @Volatile var boxPhoneLeftPlugged = false
     }
 }

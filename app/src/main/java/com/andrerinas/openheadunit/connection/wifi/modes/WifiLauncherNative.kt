@@ -72,6 +72,9 @@ class WifiLauncherNative : WifiLauncher {
         this.hotspotSource = LocalHotspotPolicy.source(Build.VERSION.SDK_INT, useSystemHotspot = false)
     }
 
+    override fun admitsAapClient(peer: java.net.InetAddress): Boolean =
+        handshakeManager?.admitsAapClient(peer) ?: true
+
     /** The next [stop] closes a local hotspot as a user exit. [start] clears it. */
     override fun noteUserExit() {
         userExitNoted = true
@@ -460,6 +463,11 @@ class WifiLauncherNative : WifiLauncher {
     fun refreshAfterWake() {
         manager.sharedServices.startWirelessServer(this)
         triggerWifiDirectRefresh(afterWake = true)
+    }
+
+    /** Asks again for a group that failed only because the unit was locked. */
+    fun onUnitUnlocked() {
+        manager.sharedServices.wifiDirectManager?.onUnitUnlocked()
     }
 
     /**

@@ -105,6 +105,12 @@
     <string name="threshold_brightness_hint">El modo oscuro se activa cuando el brillo de la pantalla está por debajo de este valor. Android informa el brillo en una escala de 0 a 255, pero el rango real puede variar según el dispositivo. Quizá debas probar varios valores para encontrar el umbral adecuado.</string>
     <string name="current_light_reading">Luz actual: %d Lux</string>
     <string name="enable_fine_lux_control">Control fino (0–100 Lux)</string>
+    <string name="light_sensor_hysteresis_title">Histéresis</string>
+    <string name="light_sensor_hysteresis_help">Margen sobre el umbral antes de volver al modo día (evita parpadeos)</string>
+    <string name="light_sensor_hysteresis_hint">Margen de luz adicional necesario para volver al modo día. Valores más altos reducen los parpadeos con tiempo cambiante.</string>
+    <string name="light_sensor_delay_title">Retraso de cambio</string>
+    <string name="light_sensor_delay_help">Tiempo que la luz debe mantenerse más allá del umbral antes de cambiar</string>
+    <string name="light_sensor_delay_hint">Tiempo de espera en segundos antes de cambiar entre modo día y noche.</string>
     <string name="car_signal_calibration_info_format">car_mode actual: %1$d. Asignación: %2$s.</string>
     <string name="car_signal_mapping_default">0 = Día, distinto de cero = Noche</string>
     <string name="car_signal_mapping_inverted">0 = Noche, distinto de cero = Día</string>
@@ -674,7 +680,11 @@
     <string name="performance_overlay_no_lines">Sin líneas</string>
     <string name="show_performance_overlay">Mostrar panel de rendimiento</string>
     <string name="overlay_position">Posición del panel de rendimiento</string>
-    <string name="overlay_position_help">Pone el cuadro de lecturas en la esquina superior izquierda o superior derecha de la imagen. Muévelo si una barra de la pantalla de esta unidad cubre esa esquina.</string>
+    <string name="overlay_position_help">Pone el cuadro de lecturas sobre la imagen: arriba a la izquierda, arriba a la derecha o en el lugar que elijas con Personalizada. Muévelo si una barra de la pantalla de esta unidad lo tapa. Puedes arrastrar el cuadro en la vista previa.</string>
+    <string name="overlay_position_custom">Personalizada</string>
+    <string name="overlay_position_custom_value">Personalizada (X %1$d %%, Y %2$d %%)</string>
+    <string name="overlay_position_x">Posición horizontal</string>
+    <string name="overlay_position_y">Posición vertical</string>
     <string name="show_performance_overlay_description">Muestra los FPS, la carga de CPU, la temperatura y la antigüedad del fotograma sobre la proyección.</string>
     <string name="show_performance_overlay_help">Muestra un cuadro pequeño con lecturas en vivo sobre la imagen de Android Auto, por ejemplo la velocidad de fotogramas, la carga del procesador y la temperatura. Úsalo para encontrar por qué la imagen va lenta. Elige las lecturas en las filas de abajo. El cuadro aparece solo en esta unidad, no en el celular.</string>
     <string name="overlay_permission_required">El inicio automático requiere el permiso \'Mostrar sobre otras apps\'</string>
@@ -915,6 +925,11 @@
     <string name="carplay_native_import_corrupt">El archivo está dañado o cortado</string>
     <string name="carplay_native_import_wrong_format">Los archivos necesitan un certificado PKCS#7 y una clave PKCS#8 sin cifrar, P-256 o RSA, en formato DER o PEM</string>
     <string name="carplay_native_import_no_picker">Esta unidad no tiene selector de archivos</string>
+    <string name="carplay_native_import_local_title">Seleccionar certificado y clave</string>
+    <string name="carplay_native_import_local_confirm">Importar</string>
+    <string name="carplay_native_import_local_none_selected">Selecciona al menos un archivo</string>
+    <string name="carplay_native_import_other_picker">Otra app de archivos</string>
+    <string name="carplay_native_import_local_empty">No se encontraron archivos de certificado o clave (.pem, .crt, .cer, .key, .der, .p7b, .pk8) en Descargas, Documentos ni en la carpeta de la app.\n\nCopia tus archivos en:\n%1$s\n\ne inténtalo de nuevo.</string>
 
     <!-- Brightness reading (night mode) -->
     <string name="current_brightness_reading">Brillo actual: %d / 255</string>
@@ -1057,7 +1072,7 @@
     <string name="settings_search_clear">Borrar búsqueda</string>
     <string name="settings_search_no_results">Ningún ajuste coincide con \"%1$s\".</string>
     <string name="connection_mode">Modo de conexión</string>
-    <string name="connection_mode_help">Elige cómo se conecta esta unidad al celular: USB, Wi-Fi, modo autónomo o una combinación. La pantalla de inicio y los ajustes solo muestran las opciones de las conexiones elegidas. Si no eliges Wi-Fi, la app no inicia la conexión inalámbrica en segundo plano.</string>
+    <string name="connection_mode_help">Elige cómo se conecta esta unidad al celular: USB, Wi-Fi, modo autónomo o una combinación. La pantalla de inicio y los ajustes solo muestran las opciones de las conexiones elegidas. Si no eliges Wi-Fi, la app no inicia la conexión inalámbrica en segundo plano. Si no eliges USB, la app no conecta por sí sola un celular enchufado. Un adaptador inalámbrico en el puerto USB requiere que elijas USB.</string>
     <string name="connection_kind_usb_cable">Cable USB (directo)</string>
     <string name="connection_kind_usb_wireless_adapter">Adaptador inalámbrico USB</string>
     <string name="connection_kind_wifi">Wi-Fi</string>
@@ -1152,6 +1167,9 @@
     <string name="dpi_row_auto_format">Automático: %1$d (%2$dx%3$d dp)</string>
     <string name="dpi_row_clamped_format">%1$d, se envía como %2$d (%3$dx%4$d dp)</string>
     <string name="dpi_clamped_note">Android Auto necesita un lienzo de al menos 748x450 dp, por eso %1$d DPI se envía como %2$d.</string>
+    <string name="dpi_clamped_note_portrait">En vertical, Google Maps en Android Auto ignora los toques en un lienzo más angosto que 730 dp, por eso %1$d DPI se envía como %2$d.</string>
+    <string name="dpi_portrait_override_note">Se envía como %1$d DPI. En vertical por encima de %2$d DPI, Google Maps en Android Auto no recibe toques y desaparece la tarjeta multimedia bajo el mapa.</string>
+    <string name="dpi_layout_above_cap">Por encima del límite táctil</string>
     <string name="dpi_floor_override_note">%1$d DPI se envía tal como se eligió. Por encima de %2$d DPI el lienzo es menor que los 748x450 dp que necesita Android Auto, y puede mostrar un diseño reducido.</string>
     <string name="onb_conn_usb_label">USB (o adaptador)</string>
     <string name="onb_connection_self_detail">El modo autónomo ejecuta Android Auto en este dispositivo sin conectar un teléfono.</string>
@@ -1377,6 +1395,7 @@
     <string name="hotspot_band_5ghz">Solo 5 GHz</string>
     <string name="hotspot_band_24ghz">Solo 2,4 GHz</string>
     <string name="hotspot_band_hint">Automático solicita 5 GHz y recurre a 2,4 GHz. 2,4 GHz es fiable hasta 720p, así que elige solo 5 GHz para resoluciones mayores.</string>
+    <string name="hotspot_band_source_hint">Solo 5 GHz usa el punto de acceso de esta unidad, porque Android no permite que una app elija la banda del punto de acceso que inicia ella misma. Configúralo en 5 GHz en los ajustes de la unidad e ingresa abajo su nombre y contraseña.</string>
     <string name="wifi_direct_band">Banda de Wi-Fi Direct</string>
     <string name="wifi_direct_band_auto">Automático</string>
     <string name="wifi_direct_band_5ghz">Solo 5 GHz</string>
@@ -1394,7 +1413,8 @@
     <string name="connection_issue_banner_local_hotspot">Esta unidad no pudo iniciar su propio punto de acceso, así que tu teléfono no tenía red a la que unirse. Toca para activar «Usar el punto de acceso del sistema».</string>
     <string name="use_system_hotspot">Usar el punto de acceso del sistema</string>
     <string name="use_system_hotspot_summary">Desactivado: la app inicia su propio punto de acceso y no requiere configuración.</string>
-    <string name="use_system_hotspot_help">Desactivado: en Android 8 y versiones posteriores, la app inicia su propio punto de acceso local y no hay que configurar nada. Las filas de nombre, contraseña, interfaz, banda y canal no tienen efecto, por eso se ocultan. Tus valores se conservan. Activado: la app usa el punto de acceso de esta unidad como antes, y puedes definir el nombre, la contraseña y la interfaz a mano.</string>
+    <string name="use_system_hotspot_help">Desactivado: en Android 8 y versiones posteriores, la app inicia su propio punto de acceso local y no hay que configurar nada. Las filas de nombre, contraseña, interfaz y canal no tienen efecto, por eso se ocultan. Tus valores se conservan. Activado: la app usa el punto de acceso de esta unidad como antes, y puedes definir el nombre, la contraseña y la interfaz a mano.</string>
+    <string name="connection_issue_banner_wifi_direct_restarts_unit">Android se reinició en esta unidad mientras tu teléfono estaba en su red Wi-Fi Direct. Toca para usar su punto de acceso.</string>
     <string name="connection_issue_banner_wifi_direct_refused">Esta unidad no pudo crear la red Wi-Fi Direct para tu teléfono. Intenta desconectarla de otra red Wi-Fi o toca para usar su punto de acceso.</string>
     <string name="connection_issue_banner_wifi_direct_cycled">Otra app sigue apagando Wi-Fi Direct, normalmente una app de proyección preinstalada como ZLink o CarLife. Desactívala, o toca para usar el punto de acceso.</string>
     <string name="connection_issue_banner_hotspot_config">Esta unidad no compartirá el nombre y la contraseña de su punto de acceso con la app. Toca para ingresarlos a mano.</string>
@@ -1475,6 +1495,13 @@
     <string name="audio_stream_settings">Flujos de audio</string>
     <string name="audio_stream_settings_description">Elige el flujo del sistema en el que suena cada canal de Android Auto.</string>
     <string name="audio_stream_settings_info">Android Auto envía el audio por tres canales: Multimedia, Guía y Sonidos del sistema. Cada uno llega a la unidad central en un flujo del sistema. El flujo que elijas determina qué tecla de volumen lo controla y, en muchas unidades, si el amplificador se activa para él. Usa el botón del altavoz para oír un tono de prueba en el flujo antes de guardar.</string>
+    <string name="audio_routing">Enrutamiento de audio</string>
+    <string name="audio_routing_summary">Cómo se etiqueta para el sistema el audio de Android Auto y CarPlay.</string>
+    <string name="audio_routing_auto">Automático</string>
+    <string name="audio_routing_streams">Flujos de Android</string>
+    <string name="audio_routing_car">Usos de audio del coche (Android Automotive)</string>
+    <string name="audio_routing_help">Automático: usos de audio del coche en un coche con Android Automotive y flujos de Android en cualquier otra unidad central.\n\nFlujos de Android: cada canal suena en el flujo elegido abajo, como antes. Elige esta opción si se pierde el sonido con los usos de audio del coche.\n\nUsos de audio del coche: etiqueta el sonido como lo hacen las apps integradas del coche, para que las indicaciones usen el volumen de navegación y bajen la música en vez de pausarla. Elige esta opción si tu unidad central enruta el audio así pero no se detecta.</string>
+    <string name="audio_routing_car_hint">Los usos de audio del coche están activos, así que las opciones de flujo de abajo no se aplican.</string>
     <string name="audio_channel_media">Multimedia</string>
     <string name="audio_channel_media_description">Reproducción de aplicaciones: música, pódcast, radio y audiolibros. El único canal que se envía en estéreo (48 kHz).</string>
     <string name="audio_channel_media_summary">Reproducción de apps: música, podcasts, radio, audiolibros. Estéreo, 48 kHz.</string>
@@ -1576,9 +1603,9 @@
     <string name="native_driver_selection_mode_off">Desactivado</string>
     <string name="native_driver_selection_mode_auto">Auto</string>
     <string name="native_driver_selection_mode_always">Preguntar siempre</string>
-    <string name="native_driver_selection_help">Elige cuándo la app pregunta qué celular usar. Desactivado: nunca pregunta, y el botón WiFi conecta el celular más probable. Auto: pregunta solo cuando hay más de un celular vinculado. Si hay un celular conectado por Bluetooth, o solo uno conocido, usa ese. Preguntar siempre: pregunta en cada inicio con más de un celular vinculado. Mientras la lista está abierta, ningún celular se conecta hasta que elijas uno o termine la cuenta regresiva. Si hay dos celulares conectados, el más probable es el que está más arriba en la lista de celulares.</string>
+    <string name="native_driver_selection_help">Elige cuándo la app pregunta qué celular usar. Desactivado: nunca pregunta, y el botón WiFi conecta el celular más probable. Auto: pregunta solo cuando hay más de un celular vinculado. Si hay un celular conectado por Bluetooth, o solo uno conocido, usa ese. Preguntar siempre: pregunta en cada inicio, incluso con un solo celular vinculado, y espera tu elección sin cuenta regresiva. Ningún celular se conecta hasta que elijas uno. Si hay dos celulares conectados, el más probable es el que está más arriba en la lista de celulares.</string>
     <string name="native_driver_selection_timeout">Cuenta atrás de conexión automática</string>
-    <string name="native_driver_selection_timeout_help">Cuando se abre la lista de conductores, hace una cuenta regresiva y luego se conecta al celular más probable. Esto define la cuenta regresiva, de 3 a 30 segundos. Toca un celular antes del final para elegirlo tú.</string>
+    <string name="native_driver_selection_timeout_help">En Auto, cuando se abre la lista de conductores, hace una cuenta regresiva y luego se conecta al celular más probable. Esto define la cuenta regresiva, de 3 a 30 segundos. Toca un celular antes del final para elegirlo tú. Preguntar siempre no tiene cuenta regresiva.</string>
     <string name="switch_driver">Cambiar de teléfono</string>
     <string name="driver_device_connected">En el vehículo / Conectado</string>
     <string name="driver_device_paired">Emparejado</string>
@@ -1690,6 +1717,7 @@
     <string name="aa_exit_action_oem_launcher">Volver al lanzador del fabricante (minimizar)</string>
     <string name="aa_exit_action_app_home">Volver al inicio de la app</string>
     <string name="aa_exit_action_disconnect">Desconectar sesión</string>
+    <string name="aa_exit_action_dialog">Mostrar diálogo de salida</string>
     <string name="logs_copied_to_clipboard">Registros copiados al portapapeles. Si el registro superaba ~250 KB, solo se copiaron el inicio y el final para no exceder el límite del portapapeles de Android. El registro completo está en:\n%s</string>
     <string name="logs_copy_to_clipboard_failed">Error al copiar los registros al portapapeles</string>
     <string name="connecting_driver">Iniciando Android Auto con %s</string>
@@ -2088,4 +2116,14 @@
     <string name="home_action_connect_carplay_usb">Comprobar conexión USB</string>
     <string name="carplay_connecting">Conectando con Apple CarPlay…</string>
     <string name="exit_dialog_title_carplay">¿Salir de Apple CarPlay?</string>
+    <string name="mic_preferred_device">Dispositivo de micrófono</string>
+    <string name="mic_preferred_device_help">Elige una entrada de micrófono específica (como auriculares Bluetooth, micrófono USB o micrófono integrado). Si el dispositivo elegido no está conectado, Open Headunit vuelve automáticamente al micrófono predeterminado del sistema.</string>
+    <string name="mic_device_auto">Automático (predeterminado del sistema)</string>
+    <string name="mic_device_not_connected">%1$s (no conectado — usando predeterminado)</string>
+    <string name="mic_device_type_bt_sco">Bluetooth</string>
+    <string name="mic_device_type_bt_le">Bluetooth LE</string>
+    <string name="mic_device_type_usb">USB</string>
+    <string name="mic_device_type_wired">Auriculares con cable</string>
+    <string name="mic_device_type_builtin">Integrado</string>
+    <string name="native_aa_wake_stuck_hint">El teléfono no se conecta y esta versión de Android no permite que la app reinicie Bluetooth por sí sola. Para activar el teléfono, apaga y vuelve a encender el Bluetooth del teléfono o reinicia Open Headunit.</string>
 </resources>

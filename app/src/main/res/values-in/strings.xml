@@ -16,7 +16,7 @@
 
     <!-- Connection mode selector -->
     <string name="connection_mode">Mode koneksi</string>
-    <string name="connection_mode_help">Memilih cara unit ini tersambung ke ponsel: USB, Wi-Fi, Mode Mandiri, atau campurannya. Layar utama dan setelan hanya menampilkan opsi untuk cara yang dipilih. Jika Wi-Fi tidak dipilih, aplikasi tidak memulai koneksi nirkabel di latar belakang.</string>
+    <string name="connection_mode_help">Memilih cara unit ini tersambung ke ponsel: USB, Wi-Fi, Mode Mandiri, atau campurannya. Layar utama dan setelan hanya menampilkan opsi untuk cara yang dipilih. Jika Wi-Fi tidak dipilih, aplikasi tidak memulai koneksi nirkabel di latar belakang. Jika USB tidak dipilih, aplikasi tidak menyambungkan ponsel yang dicolokkan secara otomatis. Adaptor nirkabel di port USB memerlukan USB yang dipilih.</string>
     <string name="connection_kind_usb_cable">Kabel USB (langsung)</string>
     <string name="connection_kind_usb_wireless_adapter">Adaptor nirkabel USB</string>
     <string name="connection_kind_wifi">Wi-Fi</string>
@@ -205,6 +205,9 @@
     <string name="dpi_row_auto_format">Otomatis: %1$d (%2$dx%3$d dp)</string>
     <string name="dpi_row_clamped_format">%1$d, dikirim sebagai %2$d (%3$dx%4$d dp)</string>
     <string name="dpi_clamped_note">Android Auto membutuhkan kanvas minimal 748x450 dp, sehingga %1$d DPI dikirim sebagai %2$d.</string>
+    <string name="dpi_clamped_note_portrait">Dalam mode potret, Google Maps di Android Auto mengabaikan sentuhan pada kanvas yang lebih sempit dari 730 dp, sehingga %1$d DPI dikirim sebagai %2$d.</string>
+    <string name="dpi_portrait_override_note">Dikirim sebagai %1$d DPI. Dalam potret di atas %2$d DPI, Google Maps di Android Auto tidak menerima sentuhan dan kartu media di bawah peta hilang.</string>
+    <string name="dpi_layout_above_cap">Di atas batas sentuhan</string>
     <string name="dpi_floor_override_note">%1$d DPI dikirim sesuai pilihan. Di atas %2$d DPI, kanvas menjadi lebih kecil dari 748x450 dp yang dibutuhkan Android Auto, dan tata letak yang ditampilkan bisa lebih sederhana.</string>
     <string name="dpi_value_format">%1$d DPI</string>
     <string name="dpi_input_hint">DPI</string>
@@ -322,6 +325,12 @@
     <string name="current_light_reading">Cahaya saat ini: %d Lux</string>
     <string name="current_brightness_reading">Kecerahan saat ini: %d / 255</string>
     <string name="enable_fine_lux_control">Kontrol presisi (0–100 Lux)</string>
+    <string name="light_sensor_hysteresis_title">Histeresis</string>
+    <string name="light_sensor_hysteresis_help">Penyangga di atas ambang sebelum kembali ke mode siang (mencegah kedipan)</string>
+    <string name="light_sensor_hysteresis_hint">Penyangga cahaya tambahan untuk kembali ke mode siang. Nilai lebih tinggi mengurangi kedipan saat cuaca berubah.</string>
+    <string name="light_sensor_delay_title">Jeda Peralihan</string>
+    <string name="light_sensor_delay_help">Berapa lama cahaya harus bertahan melewati ambang sebelum beralih</string>
+    <string name="light_sensor_delay_hint">Waktu tunggu dalam detik sebelum beralih antara mode siang dan malam.</string>
     <string name="car_signal_calibration_info_format">car_mode saat ini: %1$d. Pemetaan: %2$s.</string>
     <string name="car_signal_mapping_default">0 = Siang, non-zero = Malam</string>
     <string name="car_signal_mapping_inverted">0 = Malam, non-zero = Siang</string>
@@ -810,6 +819,7 @@
     <string name="aa_exit_action_oem_launcher">Kembali ke Peluncur OEM (Minimalkan)</string>
     <string name="aa_exit_action_app_home">Kembali ke Beranda Aplikasi</string>
     <string name="aa_exit_action_disconnect">Putuskan Sesi</string>
+    <string name="aa_exit_action_dialog">Tampilkan Dialog Keluar</string>
     <string name="forced_scale">Skala Paksa (Perbaikan untuk Perangkat Lama)</string>
     <string name="forced_scale_description">Memperbaiki masalah penskalaan pada beberapa perangkat lama yang menggunakan SurfaceView. Gunakan hanya jika gambar terlihat terdistorsi atau bergeser.</string>
     <string name="forced_scale_summary">Memperbaiki penskalaan di perangkat lama yang memakai SurfaceView.</string>
@@ -854,6 +864,13 @@
     <string name="audio_stream_settings">Aliran Audio</string>
     <string name="audio_stream_settings_description">Pilih aliran sistem tempat setiap saluran Android Auto diputar.</string>
     <string name="audio_stream_settings_info">Android Auto mengirim audio melalui tiga saluran: Media, Panduan, dan Suara Sistem. Masing-masing diserahkan ke head unit pada satu aliran sistem. Aliran yang Anda pilih menentukan tombol volume yang berlaku dan, pada banyak head unit, apakah amplifier dibunyikan sama sekali. Gunakan tombol speaker untuk mendengar nada uji pada aliran tersebut sebelum menyimpan.</string>
+    <string name="audio_routing">Perutean Audio</string>
+    <string name="audio_routing_summary">Cara audio Android Auto dan CarPlay diberi label untuk sistem.</string>
+    <string name="audio_routing_auto">Otomatis</string>
+    <string name="audio_routing_streams">Aliran Android</string>
+    <string name="audio_routing_car">Penggunaan audio mobil (Android Automotive)</string>
+    <string name="audio_routing_help">Otomatis: Penggunaan audio mobil di mobil Android Automotive, aliran Android di head unit lain.\n\nAliran Android: Setiap kanal diputar di aliran yang dipilih di bawah, seperti sebelumnya. Pilih ini jika suara hilang dengan penggunaan audio mobil.\n\nPenggunaan audio mobil: Memberi label suara seperti aplikasi bawaan mobil, sehingga panduan memakai volume navigasi dan mengecilkan musik alih-alih menjedanya. Pilih ini jika head unit Anda merutekan audio dengan cara ini tetapi tidak terdeteksi.</string>
+    <string name="audio_routing_car_hint">Penggunaan audio mobil sedang aktif, jadi pilihan aliran di bawah tidak berlaku.</string>
     <string name="audio_channel_media">Media</string>
     <string name="audio_channel_media_description">Pemutaran aplikasi: musik, podcast, radio, dan buku audio. Satu-satunya saluran yang dikirim dalam stereo (48 kHz).</string>
     <string name="audio_channel_media_summary">Pemutaran aplikasi: musik, podcast, radio, buku audio. Stereo, 48 kHz.</string>
@@ -1208,7 +1225,11 @@
     <string name="performance_overlay_no_lines">Tanpa baris</string>
     <string name="show_performance_overlay">Tampilkan Overlay Performa</string>
     <string name="overlay_position">Posisi overlay performa</string>
-    <string name="overlay_position_help">Menaruh kotak pembacaan di pojok kiri atas atau kanan atas gambar. Pindahkan jika ada bilah di layar unit ini yang menutupi pojok itu.</string>
+    <string name="overlay_position_help">Menaruh kotak pembacaan di atas gambar: kiri atas, kanan atas, atau tempat yang Anda pilih dengan Kustom. Pindahkan jika tertutup bilah di layar unit ini. Anda dapat menyeret kotak di pratinjau.</string>
+    <string name="overlay_position_custom">Kustom</string>
+    <string name="overlay_position_custom_value">Kustom (X %1$d%%, Y %2$d%%)</string>
+    <string name="overlay_position_x">Posisi horizontal</string>
+    <string name="overlay_position_y">Posisi vertikal</string>
     <string name="five_ghz_channel">Saluran 5 GHz</string>
     <string name="five_ghz_channel_auto">Otomatis</string>
     <string name="five_ghz_channel_option">Saluran %1$d (%2$d MHz)</string>
@@ -1468,6 +1489,7 @@
     <string name="hotspot_band_5ghz">Khusus 5 GHz</string>
     <string name="hotspot_band_24ghz">Khusus 2,4 GHz</string>
     <string name="hotspot_band_hint">Otomatis meminta 5 GHz dan kembali ke 2,4 GHz jika perlu. 2,4 GHz andal hingga 720p, jadi pilih khusus 5 GHz untuk resolusi di atas itu.</string>
+    <string name="hotspot_band_source_hint">Khusus 5 GHz memakai hotspot unit ini, karena Android tidak mengizinkan aplikasi memilih pita hotspot yang dimulainya sendiri. Atur hotspot itu ke 5 GHz di setelan unit, lalu isi nama dan kata sandinya di bawah.</string>
     <string name="wifi_direct_band">Pita Wi-Fi Direct</string>
     <string name="wifi_direct_band_auto">Otomatis</string>
     <string name="wifi_direct_band_5ghz">Khusus 5 GHz</string>
@@ -1497,10 +1519,11 @@
     <string name="connection_issue_banner_local_hotspot">Unit ini tidak dapat memulai hotspot sendiri, sehingga ponsel Anda tidak punya jaringan untuk diikuti. Ketuk untuk mengaktifkan ‘Gunakan hotspot sistem’.</string>
     <string name="use_system_hotspot">Gunakan hotspot sistem</string>
     <string name="use_system_hotspot_summary">Nonaktif: aplikasi memulai hotspot sendiri dan tidak perlu penyiapan.</string>
-    <string name="use_system_hotspot_help">Nonaktif: di Android 8 dan yang lebih baru, aplikasi memulai hotspot lokal sendiri dan tidak ada yang perlu disiapkan. Baris nama, kata sandi, antarmuka, pita, dan kanal tidak berfungsi saat itu, jadi disembunyikan. Nilai Anda tetap tersimpan. Aktif: aplikasi memakai hotspot unit ini seperti sebelumnya, dan Anda dapat mengatur nama, kata sandi, dan antarmuka secara manual.</string>
+    <string name="use_system_hotspot_help">Nonaktif: di Android 8 dan yang lebih baru, aplikasi memulai hotspot lokal sendiri dan tidak ada yang perlu disiapkan. Baris nama, kata sandi, antarmuka, dan kanal tidak berfungsi saat itu, jadi disembunyikan. Nilai Anda tetap tersimpan. Aktif: aplikasi memakai hotspot unit ini seperti sebelumnya, dan Anda dapat mengatur nama, kata sandi, dan antarmuka secara manual.</string>
     <string name="connection_issue_banner_hotspot_config">Unit ini tidak membagikan nama dan kata sandi hotspot-nya ke aplikasi. Ketuk untuk memasukkannya secara manual.</string>
     <string name="auto_restart_wifi_summary">Memulai ulang Wi-Fi sendiri jika WiFi Direct macet. Perlu root atau ADB lokal.</string>
     <string name="auto_restart_wifi_description">Mematikan dan menyalakan Wi-Fi sendiri jika WiFi Direct macet, yang bisa terjadi setelah aplikasi ditutup di tengah sesi. Perlu root atau ADB lokal. Tidak pernah berjalan selama sesi.</string>
+    <string name="connection_issue_banner_wifi_direct_restarts_unit">Android di unit ini dimulai ulang saat ponsel Anda terhubung ke jaringan Wi-Fi Direct-nya. Ketuk untuk memakai hotspot unit ini.</string>
     <string name="connection_issue_banner_wifi_direct_refused">Unit ini tidak dapat membuat jaringan Wi-Fi Direct untuk ponsel Anda. Coba putuskan dari Wi-Fi lain, atau ketuk untuk memakai hotspot unit ini.</string>
     <string name="connection_issue_banner_wifi_direct_cycled">Aplikasi lain terus mematikan Wi-Fi Direct, biasanya aplikasi proyeksi bawaan seperti ZLink atau CarLife. Nonaktifkan aplikasi itu, atau ketuk untuk memakai hotspot.</string>
     <string name="connection_issue_banner_wifi_radio_off">Wi-Fi unit ini mati, dan Android tidak mengizinkan aplikasi menyalakannya. Nyalakan Wi-Fi, atau ketuk untuk memakai hotspot unit ini.</string>
@@ -1618,6 +1641,11 @@
     <string name="carplay_native_import_corrupt">File rusak atau terpotong</string>
     <string name="carplay_native_import_wrong_format">File harus berisi sertifikat PKCS#7 dan kunci PKCS#8 tanpa enkripsi, P-256 atau RSA, dalam format DER atau PEM</string>
     <string name="carplay_native_import_no_picker">Unit ini tidak memiliki pemilih file</string>
+    <string name="carplay_native_import_local_title">Pilih sertifikat dan kunci</string>
+    <string name="carplay_native_import_local_confirm">Impor</string>
+    <string name="carplay_native_import_local_none_selected">Pilih setidaknya satu file</string>
+    <string name="carplay_native_import_other_picker">Aplikasi file lain</string>
+    <string name="carplay_native_import_local_empty">Tidak ditemukan file sertifikat atau kunci (.pem, .crt, .cer, .key, .der, .p7b, .pk8) di Download, Documents, atau folder aplikasi.\n\nSalin file Anda ke:\n%1$s\n\nlalu coba lagi.</string>
     <string name="use_libusb">Gunakan Driver USB Asli</string>
     <string name="use_libusb_description">Gunakan libusb untuk komunikasi. Nonaktifkan untuk menggunakan API USB standar Android.</string>
     <string name="use_libusb_help">Memakai pustaka USB milik aplikasi, bukan sistem USB Android, untuk koneksi kabel ke ponsel. Biarkan nonaktif. Aktifkan hanya jika ponsel di USB terdeteksi tetapi Android Auto tidak mulai. Tidak mengubah apa pun pada koneksi nirkabel.</string>
@@ -1724,9 +1752,9 @@
     <string name="native_driver_selection_mode_off">Dinonaktifkan</string>
     <string name="native_driver_selection_mode_auto">Otomatis</string>
     <string name="native_driver_selection_mode_always">Selalu Tanya</string>
-    <string name="native_driver_selection_help">Memilih kapan aplikasi bertanya ponsel mana yang dipakai. Dinonaktifkan: tidak pernah bertanya, dan tombol WiFi menyambung ke ponsel yang paling mungkin. Otomatis: bertanya hanya jika ada lebih dari satu ponsel yang dipasangkan. Jika satu ponsel tersambung lewat Bluetooth, atau hanya satu ponsel yang dikenal, ponsel itu dipakai. Selalu Tanya: bertanya setiap kali mulai jika ada lebih dari satu ponsel dipasangkan. Selama daftar terbuka, tidak ada ponsel yang tersambung sampai Anda memilih satu atau hitung mundur berakhir. Jika dua ponsel tersambung, yang paling mungkin adalah yang lebih tinggi di daftar ponsel.</string>
+    <string name="native_driver_selection_help">Memilih kapan aplikasi bertanya ponsel mana yang dipakai. Dinonaktifkan: tidak pernah bertanya, dan tombol WiFi menyambung ke ponsel yang paling mungkin. Otomatis: bertanya hanya jika ada lebih dari satu ponsel yang dipasangkan. Jika satu ponsel tersambung lewat Bluetooth, atau hanya satu ponsel yang dikenal, ponsel itu dipakai. Selalu Tanya: bertanya setiap kali mulai, bahkan jika hanya satu ponsel dipasangkan, dan menunggu pilihan Anda tanpa hitung mundur. Tidak ada ponsel yang tersambung sampai Anda memilih satu. Jika dua ponsel tersambung, yang paling mungkin adalah yang lebih tinggi di daftar ponsel.</string>
     <string name="native_driver_selection_timeout">Hitung Mundur Hubungkan Otomatis</string>
-    <string name="native_driver_selection_timeout_help">Saat daftar driver terbuka, daftar menghitung mundur lalu tersambung ke ponsel yang paling mungkin. Ini mengatur hitungan mundurnya, dari 3 hingga 30 detik. Ketuk sebuah ponsel sebelum waktu habis untuk memilihnya sendiri.</string>
+    <string name="native_driver_selection_timeout_help">Pada Otomatis, saat daftar driver terbuka, daftar menghitung mundur lalu tersambung ke ponsel yang paling mungkin. Ini mengatur hitungan mundurnya, dari 3 hingga 30 detik. Ketuk sebuah ponsel sebelum waktu habis untuk memilihnya sendiri. Selalu Tanya tidak memakai hitung mundur.</string>
     <string name="switch_driver">Ganti Ponsel</string>
     <string name="driver_device_connected">Di dalam kendaraan / Terhubung</string>
     <string name="driver_device_paired">Disandingkan</string>
@@ -2126,4 +2154,14 @@
     <string name="home_action_connect_carplay_usb">Periksa koneksi USB</string>
     <string name="carplay_connecting">Menghubungkan ke Apple CarPlay…</string>
     <string name="exit_dialog_title_carplay">Keluar dari Apple CarPlay?</string>
+    <string name="mic_preferred_device">Perangkat Mikrofon</string>
+    <string name="mic_preferred_device_help">Pilih input mikrofon tertentu (seperti headset Bluetooth, mikrofon USB, atau mikrofon bawaan). Jika perangkat yang dipilih tidak terhubung, Open Headunit otomatis kembali ke mikrofon default sistem.</string>
+    <string name="mic_device_auto">Otomatis (Default Sistem)</string>
+    <string name="mic_device_not_connected">%1$s (tidak terhubung — pakai default)</string>
+    <string name="mic_device_type_bt_sco">Bluetooth</string>
+    <string name="mic_device_type_bt_le">Bluetooth LE</string>
+    <string name="mic_device_type_usb">USB</string>
+    <string name="mic_device_type_wired">Headset Kabel</string>
+    <string name="mic_device_type_builtin">Bawaan</string>
+    <string name="native_aa_wake_stuck_hint">Ponsel tidak mau terhubung, dan versi Android ini tidak mengizinkan aplikasi memulai ulang Bluetooth sendiri. Untuk membangunkan ponsel, matikan lalu nyalakan lagi Bluetooth ponsel, atau mulai ulang Open Headunit.</string>
 </resources>

@@ -105,6 +105,12 @@
     <string name="threshold_brightness_hint">يتم تفعيل الوضع الداكن عندما يكون سطوع الشاشة أقل من هذه القيمة. يُبلغ أندرويد عن السطوع بنطاق 0–255، لكن النطاق الفعلي قد يختلف حسب الجهاز. قد تحتاج إلى التجربة للعثور على الحد المناسب لجهازك.</string>
     <string name="current_light_reading">الضوء الحالي: %d لوكس</string>
     <string name="enable_fine_lux_control">تحكم دقيق (0–100 لوكس)</string>
+    <string name="light_sensor_hysteresis_title">التباطؤ (Hysteresis)</string>
+    <string name="light_sensor_hysteresis_help">هامش فوق الحد قبل العودة إلى الوضع النهاري (يمنع الوميض)</string>
+    <string name="light_sensor_hysteresis_hint">هامش إضاءة إضافي مطلوب للعودة إلى الوضع النهاري. القيم الأعلى تقلل الوميض في الطقس المتقلب.</string>
+    <string name="light_sensor_delay_title">تأخير التبديل</string>
+    <string name="light_sensor_delay_help">المدة التي يجب أن تبقى فيها الإضاءة بعد الحد قبل التبديل</string>
+    <string name="light_sensor_delay_hint">وقت الانتظار بالثواني قبل التبديل بين الوضع النهاري والليلي.</string>
     <string name="car_signal_calibration_info_format">قيمة car_mode الحالية: %1$d. التعيين: %2$s.</string>
     <string name="car_signal_mapping_default">0 = نهار، قيمة غير صفرية = ليل</string>
     <string name="car_signal_mapping_inverted">0 = ليل، قيمة غير صفرية = نهار</string>
@@ -673,7 +679,11 @@
     <string name="performance_overlay_no_lines">بدون أسطر</string>
     <string name="show_performance_overlay">إظهار لوحة الأداء</string>
     <string name="overlay_position">موضع لوحة الأداء</string>
-    <string name="overlay_position_help">يضع مربع القراءات في الزاوية العلوية اليسرى أو العلوية اليمنى من الصورة. انقله إذا كان شريط على شاشة هذه الوحدة يغطي تلك الزاوية.</string>
+    <string name="overlay_position_help">يضع مربع القراءات على الصورة: أعلى اليسار أو أعلى اليمين أو في مكان تختاره من خلال \"مخصص\". انقله إذا كان شريط على شاشة هذه الوحدة يغطيه. يمكنك سحب المربع في المعاينة.</string>
+    <string name="overlay_position_custom">مخصص</string>
+    <string name="overlay_position_custom_value">مخصص (X %1$d%%, Y %2$d%%)</string>
+    <string name="overlay_position_x">الموضع الأفقي</string>
+    <string name="overlay_position_y">الموضع الرأسي</string>
     <string name="show_performance_overlay_description">عرض معدل الإطارات واستخدام المعالج ودرجة الحرارة وعمر الإطار فوق العرض.</string>
     <string name="show_performance_overlay_help">يعرض مربعًا صغيرًا من القراءات المباشرة فوق صورة Android Auto، مثل معدل الإطارات وحمل المعالج ودرجة الحرارة. استخدمه لمعرفة سبب بطء الصورة. اختر القراءات في الصفوف التالية. يظهر المربع على هذه الوحدة فقط، وليس على الهاتف.</string>
     <string name="overlay_permission_required">يتطلب التشغيل التلقائي إذن \'إظهار فوق التطبيقات الأخرى\'</string>
@@ -914,6 +924,11 @@
     <string name="carplay_native_import_corrupt">الملف تالف أو مقطوع</string>
     <string name="carplay_native_import_wrong_format">يتطلب الملفان شهادة PKCS#7 ومفتاح PKCS#8 غير مشفّر من نوع P-256 أو RSA بصيغة DER أو PEM</string>
     <string name="carplay_native_import_no_picker">لا يحتوي هذا الجهاز على أداة اختيار الملفات</string>
+    <string name="carplay_native_import_local_title">اختر الشهادة والمفتاح</string>
+    <string name="carplay_native_import_local_confirm">استيراد</string>
+    <string name="carplay_native_import_local_none_selected">اختر ملفاً واحداً على الأقل</string>
+    <string name="carplay_native_import_other_picker">تطبيق ملفات آخر</string>
+    <string name="carplay_native_import_local_empty">لم يتم العثور على ملفات شهادة أو مفتاح (.pem, .crt, .cer, .key, .der, .p7b, .pk8) في التنزيلات أو المستندات أو مجلد التطبيق.\n\nانسخ ملفاتك إلى:\n%1$s\n\nثم أعد المحاولة.</string>
 
     <!-- Brightness, quick settings, key back, backup, wireless helper QR -->
     <string name="current_brightness_reading">السطوع الحالي: %d / 255</string>
@@ -1050,7 +1065,7 @@
     <string name="settings_search_clear">مسح البحث</string>
     <string name="settings_search_no_results">لا توجد إعدادات تطابق \"%1$s\".</string>
     <string name="connection_mode">وضع الاتصال</string>
-    <string name="connection_mode_help">يحدد كيف تتصل هذه الوحدة بالهاتف: USB أو WiFi أو الوضع الذاتي أو مزيج منها. تعرض الشاشة الرئيسية والإعدادات خيارات الطرق المختارة فقط. إذا لم تختر WiFi، لا يبدأ التطبيق الاتصال اللاسلكي في الخلفية.</string>
+    <string name="connection_mode_help">يحدد كيف تتصل هذه الوحدة بالهاتف: USB أو WiFi أو الوضع الذاتي أو مزيج منها. تعرض الشاشة الرئيسية والإعدادات خيارات الطرق المختارة فقط. إذا لم تختر WiFi، لا يبدأ التطبيق الاتصال اللاسلكي في الخلفية. إذا لم تختر USB، لا يوصل التطبيق الهاتف المتصل بالمنفذ تلقائيًا. يتطلب المحوّل اللاسلكي على منفذ USB اختيار USB.</string>
     <string name="connection_kind_usb_cable">كابل USB (مباشر)</string>
     <string name="connection_kind_usb_wireless_adapter">محول USB لاسلكي</string>
     <string name="connection_kind_wifi">WiFi</string>
@@ -1145,6 +1160,9 @@
     <string name="dpi_row_auto_format">تلقائي: %1$d (%2$dx%3$d dp)</string>
     <string name="dpi_row_clamped_format">%1$d، أُرسل كـ %2$d (%3$dx%4$d dp)</string>
     <string name="dpi_clamped_note">يحتاج Android Auto إلى مساحة لا تقل عن 748x450 dp، لذلك يُرسل %1$d DPI على أنه %2$d.</string>
+    <string name="dpi_clamped_note_portrait">في الوضع الرأسي، يتجاهل Google Maps على Android Auto اللمس على مساحة أضيق من 730 dp، لذلك يُرسل %1$d DPI على أنه %2$d.</string>
+    <string name="dpi_portrait_override_note">يُرسل %1$d DPI. في الوضع الرأسي فوق %2$d DPI، لا يستقبل Google Maps على Android Auto اللمس وتختفي بطاقة الوسائط أسفل الخريطة.</string>
+    <string name="dpi_layout_above_cap">فوق حد اللمس</string>
     <string name="dpi_floor_override_note">يُرسل %1$d DPI كما تم اختياره. عند تجاوز %2$d DPI تصبح المساحة أصغر من 748x450 dp التي يحتاج إليها Android Auto، وقد يعرض تخطيطًا مصغرًا.</string>
     <string name="onb_conn_usb_label">USB (أو محول)</string>
     <string name="onb_connection_self_detail">يشغّل الوضع المستقل Android Auto على هذا الجهاز دون توصيل هاتف.</string>
@@ -1368,6 +1386,7 @@
     <string name="hotspot_band_5ghz">5 غيغاهرتز فقط</string>
     <string name="hotspot_band_24ghz">2.4 غيغاهرتز فقط</string>
     <string name="hotspot_band_hint">في الوضع التلقائي يطلب التطبيق نطاق 5 غيغاهرتز ثم يعود إلى 2.4 غيغاهرتز إذا لزم الأمر. يعمل نطاق 2.4 غيغاهرتز بثبات حتى دقة 720p، لذا اختر 5 غيغاهرتز فقط لدقة أعلى.</string>
+    <string name="hotspot_band_source_hint">يستخدم خيار 5 غيغاهرتز فقط نقطة اتصال هذه الوحدة، لأن Android لا يسمح لأي تطبيق باختيار نطاق نقطة الاتصال التي يشغّلها بنفسه. اضبط نقطة الاتصال على 5 غيغاهرتز في إعدادات الوحدة، وأدخل اسمها وكلمة مرورها أدناه.</string>
     <string name="wifi_direct_band">نطاق WiFi Direct</string>
     <string name="wifi_direct_band_auto">تلقائي</string>
     <string name="wifi_direct_band_5ghz">5 غيغاهرتز فقط</string>
@@ -1385,7 +1404,8 @@
     <string name="connection_issue_banner_local_hotspot">تعذّر على هذه الوحدة تشغيل نقطة اتصالها الخاصة، لذا لم تكن هناك شبكة ليتصل بها هاتفك. انقر لتفعيل «استخدام نقطة اتصال النظام».</string>
     <string name="use_system_hotspot">استخدام نقطة اتصال النظام</string>
     <string name="use_system_hotspot_summary">متوقف: يشغّل التطبيق نقطة اتصاله الخاصة ولا يحتاج إلى أي إعداد.</string>
-    <string name="use_system_hotspot_help">متوقف: في Android 8 والإصدارات الأحدث، يشغّل التطبيق نقطة اتصال محلية خاصة به ولا يلزم أي إعداد. لذلك لا تعمل صفوف الاسم وكلمة المرور والواجهة والنطاق والقناة، وتكون مخفية. تبقى قيمك محفوظة. مفعَّل: يستخدم التطبيق نقطة اتصال هذه الوحدة كما كان من قبل، ويمكنك ضبط الاسم وكلمة المرور والواجهة يدويًا.</string>
+    <string name="use_system_hotspot_help">متوقف: في Android 8 والإصدارات الأحدث، يشغّل التطبيق نقطة اتصال محلية خاصة به ولا يلزم أي إعداد. لذلك لا تعمل صفوف الاسم وكلمة المرور والواجهة والقناة، وتكون مخفية. تبقى قيمك محفوظة. مفعَّل: يستخدم التطبيق نقطة اتصال هذه الوحدة كما كان من قبل، ويمكنك ضبط الاسم وكلمة المرور والواجهة يدويًا.</string>
+    <string name="connection_issue_banner_wifi_direct_restarts_unit">أُعيد تشغيل Android على هذه الوحدة بينما كان هاتفك على شبكة WiFi Direct الخاصة بها. انقر لاستخدام نقطة اتصالها بدلاً من ذلك.</string>
     <string name="connection_issue_banner_wifi_direct_refused">تعذر على هذه الوحدة إنشاء شبكة WiFi Direct لهاتفك. جرّب فصلها عن شبكة WiFi أخرى، أو انقر لاستخدام نقطة اتصالها بدلاً من ذلك.</string>
     <string name="connection_issue_banner_wifi_direct_cycled">يستمر تطبيق آخر في إيقاف تشغيل WiFi Direct، وعادة ما يكون تطبيق عرض مثبّتًا مسبقًا مثل ZLink أو CarLife. عطّله، أو انقر لاستخدام نقطة الاتصال بدلاً من ذلك.</string>
     <string name="connection_issue_banner_hotspot_config">لن تشارك هذه الوحدة اسم نقطة اتصالها وكلمة مرورها مع التطبيق. انقر لإدخالهما يدويًا.</string>
@@ -1466,6 +1486,13 @@
     <string name="audio_stream_settings">تدفقات الصوت</string>
     <string name="audio_stream_settings_description">اختر تدفق النظام الذي تُشغَّل عليه كل قناة من قنوات Android Auto.</string>
     <string name="audio_stream_settings_info">يرسل Android Auto الصوت عبر ثلاث قنوات: الوسائط، والإرشادات، وأصوات النظام. تصل كل قناة إلى وحدة الرأس عبر تدفق نظام، والتدفق الذي تختاره يحدد مفتاح مستوى الصوت الذي تتبعه، وفي كثير من الوحدات ما إذا كان مكبر الصوت سيعمل لها أصلًا. استخدم زر السماعة لسماع نغمة اختبار على التدفق قبل الحفظ.</string>
+    <string name="audio_routing">توجيه الصوت</string>
+    <string name="audio_routing_summary">كيف يُصنَّف صوت Android Auto وCarPlay للنظام.</string>
+    <string name="audio_routing_auto">تلقائي</string>
+    <string name="audio_routing_streams">تدفقات Android</string>
+    <string name="audio_routing_car">استخدامات صوت السيارة (Android Automotive)</string>
+    <string name="audio_routing_help">تلقائي: استخدامات صوت السيارة في سيارة Android Automotive، وتدفقات Android في أي وحدة رئيسية أخرى.\n\nتدفقات Android: تُشغَّل كل قناة على التدفق المختار أدناه كما في السابق. اختر هذا إذا اختفى الصوت مع استخدامات صوت السيارة.\n\nاستخدامات صوت السيارة: يصنّف الصوت كما تفعل تطبيقات السيارة المدمجة، فتستخدم الإرشادات مستوى صوت التنقل وتخفض الموسيقى بدل إيقافها مؤقتًا. اختر هذا إذا كانت وحدتك الرئيسية توجّه الصوت بهذه الطريقة ولكن لم يتم اكتشافها.</string>
+    <string name="audio_routing_car_hint">استخدامات صوت السيارة مفعّلة، لذا لا تنطبق خيارات التدفق أدناه.</string>
     <string name="audio_channel_media">الوسائط</string>
     <string name="audio_channel_media_description">تشغيل التطبيقات: الموسيقى والبودكاست والراديو والكتب الصوتية. القناة الوحيدة المرسلة بالاستريو (48 كيلوهرتز).</string>
     <string name="audio_channel_media_summary">تشغيل التطبيقات: موسيقى وبودكاست وراديو وكتب صوتية. استريو، 48 كيلوهرتز.</string>
@@ -1516,9 +1543,9 @@
     <string name="native_driver_selection_mode_off">غير مفعَّل</string>
     <string name="native_driver_selection_mode_auto">تلقائي</string>
     <string name="native_driver_selection_mode_always">السؤال دائمًا</string>
-    <string name="native_driver_selection_help">يحدد متى يسأل التطبيق عن الهاتف المراد استخدامه. غير مفعَّل: لا يسأل أبدًا، ويتصل زر WiFi بالهاتف الأرجح. تلقائي: يسأل فقط عند اقتران أكثر من هاتف. إذا كان هناك هاتف واحد متصل عبر Bluetooth، أو هاتف واحد معروف، يستخدمه. السؤال دائمًا: يسأل عند كل تشغيل مع اقتران أكثر من هاتف. وما دامت القائمة مفتوحة، لا يتصل أي هاتف حتى تختار هاتفًا أو ينتهي العد التنازلي. إذا كان هاتفان متصلين، فالهاتف الأرجح هو الأعلى في قائمة الهواتف.</string>
+    <string name="native_driver_selection_help">يحدد متى يسأل التطبيق عن الهاتف المراد استخدامه. غير مفعَّل: لا يسأل أبدًا، ويتصل زر WiFi بالهاتف الأرجح. تلقائي: يسأل فقط عند اقتران أكثر من هاتف. إذا كان هناك هاتف واحد متصل عبر Bluetooth، أو هاتف واحد معروف، يستخدمه. السؤال دائمًا: يسأل عند كل تشغيل، حتى مع اقتران هاتف واحد، وينتظر اختيارك دون عد تنازلي. لا يتصل أي هاتف حتى تختار هاتفًا. إذا كان هاتفان متصلين، فالهاتف الأرجح هو الأعلى في قائمة الهواتف.</string>
     <string name="native_driver_selection_timeout">العد التنازلي للاتصال التلقائي</string>
-    <string name="native_driver_selection_timeout_help">عندما تُفتح قائمة السائقين، تعد تنازليًا ثم تتصل بالهاتف الأرجح. هذا يحدد العد التنازلي، من 3 إلى 30 ثانية. المس هاتفًا قبل النهاية لتختاره بنفسك.</string>
+    <string name="native_driver_selection_timeout_help">في وضع تلقائي، عندما تُفتح قائمة السائقين، تعد تنازليًا ثم تتصل بالهاتف الأرجح. هذا يحدد العد التنازلي، من 3 إلى 30 ثانية. المس هاتفًا قبل النهاية لتختاره بنفسك. لا يوجد عد تنازلي في وضع السؤال دائمًا.</string>
     <string name="switch_driver">تبديل الهاتف</string>
     <string name="driver_device_connected">داخل السيارة / متصل</string>
     <string name="driver_device_paired">مقترن</string>
@@ -1630,6 +1657,7 @@
     <string name="aa_exit_action_oem_launcher">العودة إلى المشغل الأصلي (تصغير)</string>
     <string name="aa_exit_action_app_home">العودة إلى الصفحة الرئيسية للتطبيق</string>
     <string name="aa_exit_action_disconnect">قطع الاتصال</string>
+    <string name="aa_exit_action_dialog">إظهار نافذة الخروج</string>
     <string name="logs_copied_to_clipboard">تم نسخ السجلات إلى الحافظة. إذا كان السجل أكبر من 250 كيلوبايت، تم نسخ البداية والنهاية فقط لتجنب تجاوز حد أندرويد؛ السجل الكامل محفوظ في:
 %s</string>
     <string name="logs_copy_to_clipboard_failed">فشل نسخ السجلات إلى الحافظة</string>
@@ -2080,4 +2108,14 @@
     <string name="home_action_connect_carplay_usb">التحقق من اتصال USB</string>
     <string name="carplay_connecting">جارٍ الاتصال بـ Apple CarPlay…</string>
     <string name="exit_dialog_title_carplay">إنهاء Apple CarPlay؟</string>
+    <string name="mic_preferred_device">جهاز الميكروفون</string>
+    <string name="mic_preferred_device_help">اختر مدخل ميكروفون محددًا (مثل سماعة Bluetooth أو ميكروفون USB أو الميكروفون المدمج). إذا لم يكن الجهاز المحدد متصلاً، يعود Open Headunit تلقائيًا إلى الميكروفون الافتراضي للنظام.</string>
+    <string name="mic_device_auto">تلقائي (افتراضي النظام)</string>
+    <string name="mic_device_not_connected">%1$s (غير متصل — استخدام الافتراضي)</string>
+    <string name="mic_device_type_bt_sco">Bluetooth</string>
+    <string name="mic_device_type_bt_le">Bluetooth LE</string>
+    <string name="mic_device_type_usb">USB</string>
+    <string name="mic_device_type_wired">سماعة سلكية</string>
+    <string name="mic_device_type_builtin">مدمج</string>
+    <string name="native_aa_wake_stuck_hint">لا يمكن للهاتف الاتصال، وهذا الإصدار من Android لا يسمح للتطبيق بإعادة تشغيل البلوتوث تلقائيًا. لإيقاظ الهاتف، أوقف تشغيل البلوتوث على الهاتف ثم أعد تشغيله، أو أعد تشغيل Open Headunit.</string>
 </resources>

@@ -92,7 +92,7 @@ object BluetoothRadioCyclePolicy {
      * @param reason why [BluetoothWakePolicy.wakeDecision] refused. Only the reasons in
      *   [CYCLEABLE_REASONS] cycle: TARGET_UNREADABLE could not tell whose link it is, and a guess is
      *   not a reason to drop it.
-     * @param pairingHasRunAaHere a phone paired only for calls is never disturbed.
+     * @param pairingHasRunAaHere a phone paired only for calls is not disturbed unless the user picked it.
      * @param callActive a call rides on the link this would drop.
      * @param sessionInProgress a session up, handshaking or settling; nothing touches the radio then.
      * @param waitMs how long the evidence has to have been accumulating. [CYCLE_AFTER_MS] for the
@@ -111,9 +111,10 @@ object BluetoothRadioCyclePolicy {
         cyclesUsed: Int,
         now: Long,
         waitMs: Long = CYCLE_AFTER_MS,
+        vendorCallStack: Boolean = false,
     ): Boolean = blocker(
         sdkInt, verdict, reason, pairingHasRunAaHere, callActive, sessionInProgress,
-        standDownSinceMs, lastCycleMs, cyclesUsed, now, waitMs,
+        standDownSinceMs, lastCycleMs, cyclesUsed, now, waitMs, vendorCallStack,
     ) == null
 
     /**
@@ -126,6 +127,7 @@ object BluetoothRadioCyclePolicy {
     enum class Blocker {
         SDK_TOO_NEW,
         RADIO_STRANDS,
+        VENDOR_CALL_STACK,
         REASON_NOT_CYCLEABLE,
         PAIRING_NEVER_RAN_AA,
         CALL_ACTIVE,
@@ -147,9 +149,12 @@ object BluetoothRadioCyclePolicy {
         cyclesUsed: Int,
         now: Long,
         waitMs: Long = CYCLE_AFTER_MS,
+        vendorCallStack: Boolean = false,
     ): Blocker? {
         if (sdkInt > LAST_CYCLEABLE_SDK) return Blocker.SDK_TOO_NEW
         if (verdict == Verdict.STRANDS) return Blocker.RADIO_STRANDS
+        // A unit whose vendor stack takes calls (hzbhd) did not raise its hands-free link again after a cycle.
+        if (vendorCallStack) return Blocker.VENDOR_CALL_STACK
         if (reason !in CYCLEABLE_REASONS) return Blocker.REASON_NOT_CYCLEABLE
         if (!pairingHasRunAaHere) return Blocker.PAIRING_NEVER_RAN_AA
         if (callActive) return Blocker.CALL_ACTIVE
@@ -191,4 +196,10 @@ object BluetoothRadioCyclePolicy {
 
     /** Whether a probe result is worth storing. An unreadable one would only overwrite a measurement. */
     fun recordable(verdict: Verdict): Boolean = verdict != Verdict.UNKNOWN
+
+    /** For the session start line: the cycle's own lines often fall out of the log before the user saves it. */
+    fun describe(verdict: Verdict, lastCycleWallMs: Long, nowWallMs: Long): String {
+        val last = if (lastCycleWallMs <= 0L) "never" else "${(nowWallMs - lastCycleWallMs).coerceAtLeast(0L) / 1000}s ago"
+        return "radioCycle=${verdict.name.lowercase()} lastCycle=$last"
+    }
 }

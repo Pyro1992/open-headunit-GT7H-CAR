@@ -41,7 +41,6 @@ import com.andrerinas.openheadunit.utils.BluetoothHelper
 class ZbtAaCarrier(
     private val serve: suspend (HandshakeLink) -> Unit,
     private val isRunning: () -> Boolean,
-    private val isFinishedForSession: () -> Boolean,
     private val isSessionConnected: () -> Boolean,
     private val isSettling: () -> Boolean,
     private val isHandshakeInFlight: () -> Boolean,
@@ -66,25 +65,22 @@ class ZbtAaCarrier(
     },
     private val now: () -> Long = { SystemClock.elapsedRealtime() },
     private val elapsedNow: () -> Long = { SystemClock.elapsedRealtime() },
-    /**
-     * Fork option (ForkZbt): keep watching the module after a session ended, the way the 3.3
-     * bridge did, and start the next handshake when the phone reconnects on the module (BT app).
-     * False keeps the upstream behaviour: the carrier ends with the session.
-     */
-    private val staysAfterSession: () -> Boolean = { false },
+    /** How often [serveOnce] checks whether the handshake it runs has landed a session. */
+    private val sessionCheckEveryMs: Long = 500L,
 ) : ExternalModuleCarrier {
 
-    /** With the fork option on, session end re-arms through this carrier, not the Android radio. */
-    override val rearmsWithoutAndroidRadio: Boolean get() = staysAfterSession()
+    /**
+     * The carrier outlives the session, so the session's end re-arms through it and not through
+     * listeners on the Android radio, which a phone bonded to the module never reaches.
+     */
+    override val rearmsWithoutAndroidRadio: Boolean get() = true
 
     /**
-     * Fork option only: a session has run on this carrier, so the phone still being reported as
-     * connected is the old link, not a new one. The next handshake waits for a fresh arrival
-     * (is_connect 0 -> 1, a different phone, or phone bytes), so a phone that ended Android Auto
-     * itself is not pulled straight back.
+     * A session landed on this carrier and the phone has not come back on the module since. See
+     * [ZbtAttemptPolicy.mayAttemptAfterSession].
      */
     @Volatile
-    private var needFreshArrival = false
+    private var afterSession = false
 
     companion object {
         /** How often to repeat "there is still nothing listening" at a level a default log keeps. */
@@ -351,9 +347,9 @@ class ZbtAaCarrier(
                     "this costs nothing if no phone is there."
             )
         }
-        if (needFreshArrival) {
-            needFreshArrival = false
-            AppLog.i("NativeAA: [ZBT] fork: the phone came back on the module after the last session; starting Android Auto again.")
+        if (afterSession) {
+            afterSession = false
+            AppLog.i("NativeAA: [ZBT] the phone came back on the module after the last session; starting Android Auto again.")
         }
         val link = ZbtLink(
             channel = open,
@@ -366,20 +362,16 @@ class ZbtAaCarrier(
         )
         var landed = false
         try {
-            if (staysAfterSession()) {
-                coroutineScope {
-                    // serve() blocks for the whole session; this notes whether one landed, so the
-                    // next attempt after it waits for the phone to come back on the module.
-                    val watcher = launch {
-                        while (isActive) {
-                            if (isSessionConnected()) { landed = true; break }
-                            delay(500)
-                        }
+            coroutineScope {
+                // serve() runs for the whole session. This only notes whether one landed, so the
+                // next attempt after it waits for the phone to come back on the module.
+                val watcher = launch {
+                    while (isActive) {
+                        if (isSessionConnected()) { landed = true; break }
+                        delay(sessionCheckEveryMs)
                     }
-                    try { serve(link) } finally { watcher.cancel() }
                 }
-            } else {
-                serve(link)
+                try { serve(link) } finally { watcher.cancel() }
             }
         } catch (e: CancellationException) {
             // Cancellation is the manager stopping us, not a failed attempt. Swallowing it here
@@ -389,18 +381,18 @@ class ZbtAaCarrier(
             AppLog.w("NativeAA: [ZBT] handshake attempt ended: ${e.javaClass.simpleName}: ${e.message}")
         } finally {
             lastAttemptEndedAt = now()
-            if (landed && staysAfterSession() && !stopped) {
-                needFreshArrival = true
+            if (landed && !stopped) {
+                afterSession = true
                 AppLog.i(
-                    "NativeAA: [ZBT] fork: session over, still watching the module. Android Auto starts " +
-                        "again when the phone reconnects on the module (e.g. in the Bluetooth app)."
+                    "NativeAA: [ZBT] session over, still watching the module. Android Auto starts again " +
+                        "when the phone reconnects on the module (e.g. from the head unit's Bluetooth app)."
                 )
             }
         }
     }
 
     private fun shouldAttemptNow(openedAt: Long, observed: ChannelObservation): Boolean =
-        (!needFreshArrival || observed.freshArrival || observed.sawRfcomm) &&
+        ZbtAttemptPolicy.mayAttemptAfterSession(afterSession, observed.freshArrival, observed.sawRfcomm) &&
         ZbtAttemptPolicy.shouldAttempt(
         phonePresent = observed.presence?.usable == true || observed.sawRfcomm,
         attemptInFlight = isHandshakeInFlight(),
@@ -504,9 +496,10 @@ class ZbtAaCarrier(
         }
     }
 
+    // Not ended when the session lands: after a session this carrier is the only thing that
+    // can see the phone come back, because nothing on the Android radio ever will.
     private fun keepRunning(): Boolean =
-        !stopped && isRunning() && (staysAfterSession() || !isFinishedForSession()) &&
-            carrierJob?.isActive != false
+        !stopped && isRunning() && carrierJob?.isActive != false
 
     // -----------------------------------------------------------------------------------------
     // Frames in

@@ -63,6 +63,7 @@ object SettingsBackupManager {
         "raise-projection-during-call" to ValueType.BOOLEAN,
         "car-signal-invert" to ValueType.BOOLEAN,
         "dpi-floor-override" to ValueType.BOOLEAN,
+        "dpi-portrait-override" to ValueType.BOOLEAN,
         "auto-restart-wifi-p2p-stuck" to ValueType.BOOLEAN,
         "left-two-finger-gesture" to ValueType.INT,
         "right-two-finger-gesture" to ValueType.INT,
@@ -154,6 +155,8 @@ object SettingsBackupManager {
         Settings.KEY_SYNC_MEDIA_SESSION_AA_METADATA to ValueType.BOOLEAN,
         "night-mode" to ValueType.INT,
         "night-mode-threshold-lux" to ValueType.INT,
+        "light-sensor-hysteresis-percent" to ValueType.INT,
+        "light-sensor-switch-delay-sec" to ValueType.INT,
         "night-mode-threshold-brightness" to ValueType.INT,
         "key-codes" to ValueType.STRING_SET,
         Settings.KEY_BINDINGS to ValueType.STRING_SET,
@@ -228,6 +231,9 @@ object SettingsBackupManager {
         "media-audio-stream" to ValueType.INT,
         "guidance-audio-stream" to ValueType.INT,
         "system-audio-stream" to ValueType.INT,
+        // Enum-backed: read through AudioRoutingPolicy.Mode.fromInt, which falls back to AUTO for
+        // anything out of range.
+        "audio-routing" to ValueType.INT,
         "use-head-unit-microphone" to ValueType.BOOLEAN,
         "mic-input-source" to ValueType.INT,
         "audio-latency-multiplier" to ValueType.INT,
@@ -281,6 +287,8 @@ object SettingsBackupManager {
         "app-theme-manual-end" to ValueType.INT,
         "show-fps-counter" to ValueType.BOOLEAN,
         "overlay-position" to ValueType.INT,
+        "overlay-x-percent" to ValueType.INT,
+        "overlay-y-percent" to ValueType.INT,
         "overlay-fields" to ValueType.INT,
         "overlay-order" to ValueType.STRING,
         "monochrome-icons" to ValueType.BOOLEAN,
@@ -387,6 +395,7 @@ object SettingsBackupManager {
         "media-audio-stream",
         "guidance-audio-stream",
         "system-audio-stream",
+        "audio-routing",
         "use-aac-audio",
         "attach_hw_dsp_equalizer",
         "audio-latency-multiplier",
@@ -399,6 +408,7 @@ object SettingsBackupManager {
         "wifi-connection-mode",
         "use-libusb",
         "dpi-floor-override",
+        "dpi-portrait-override",
         "hide-battery-level",
         "hide-phone-signal",
         "hide-clock",
@@ -734,6 +744,7 @@ object SettingsBackupManager {
         Settings.syncAutoStartOnScreenOnToDeviceStorage(context, settings.autoStartOnScreenOn)
         Settings.syncAutoStartOnUsbToDeviceStorage(context, settings.autoStartOnUsb)
         Settings.syncUsbConnectOnPlugInToDeviceStorage(context, settings.usbConnectOnPlugIn)
+        Settings.syncUsbSelectedToDeviceStorage(context, settings.showsUsb())
         Settings.syncAutoStartOnWifiToDeviceStorage(context, settings.autoStartOnWifi)
         Settings.syncAutoStartWifiSsidToDeviceStorage(context, settings.autoStartWifiSsid)
         Settings.syncListenForUsbDevicesToDeviceStorage(context, settings.listenForUsbDevices)

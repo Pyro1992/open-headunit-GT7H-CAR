@@ -98,6 +98,7 @@ class CommManager {
  @Volatile private var sessionLink:Pair<ProjectionConnection,VideoStarvationPolicy.Link>?=null
  val linkReads=mutableListOf<ProjectionConnection>()
  private fun readSessionLink(conn:ProjectionConnection):VideoStarvationPolicy.Link?{linkReads.add(conn);return if(conn is SocketProjectionConnection && !conn.isLoopbackPeer) VideoStarvationPolicy.Link("radio") else null}
+ private fun watchForFrameworkRestart(conn:ProjectionConnection,link:VideoStarvationPolicy.Link?){}
  val endedLinks=mutableListOf<VideoStarvationPolicy.Link?>()
  private fun noteSessionEnded(renderedAnyFrame:Boolean, deliberateEnd:Boolean=false, link:VideoStarvationPolicy.Link?=null){endedLinks.add(link)}
  val connectionState get()=_connectionState
@@ -183,6 +184,8 @@ class AapTransport(
  private val micSessions=MicSessions()
  private fun retireMicrophone(){micSessions.close(shutdown=true)}
  private fun resetMicrophone(){}
+ // Log only; LinkGapMonitorTest covers the quiet time it prints.
+ private fun logQuietBeforeEnd(){}
  private val focusCycleGainRunnable=Runnable{}
  private val unrepairedCheckRunnable=Runnable{}
  // Delayed callback execution is doubled; IdlePingTest exercises its real body and frames.
